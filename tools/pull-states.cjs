@@ -1,0 +1,71 @@
+// Copies every qap-states state the journeys point at ("area/stateId") into src/data/states.json, so the demo builds on
+// its own. Each state is flattened: its route, clock, storage, the clicks that reach it, and its backend answers
+// (shared app answers < the area's defaults < the state's own). The sample people in qap-states become Akash (agreed).
+// Usage: node tools/pull-states.cjs   (re-run after a journey changes or qap-states is updated)
+const path = require("path"), fs = require("fs");
+const esbuild = require(path.join("C:/Users/admin/Desktop/qap-frontend/node_modules/esbuild"));
+const STATES = "C:/Users/admin/Desktop/qap-states/states";
+const HERE = path.join(__dirname, "..");
+
+const load = (entry) => {
+  const out = esbuild.buildSync({ entryPoints: [path.join(HERE, entry)], bundle: true, format: "cjs", platform: "node", write: false, loader: { ".json": "json" } });
+  const m = { exports: {} }; new Function("module", "exports", "require", out.outputFiles[0].text)(m, m.exports, require);
+  return m.exports;
+};
+const { JOURNEYS } = load("src/journeys/index.ts");
+const { PERSON } = load("src/data/person.ts");
+const APP_BASE = JSON.parse(fs.readFileSync(path.join(HERE, "src/data/app-base.json"), "utf8"));
+
+const areas = {};
+const area = (a) => (areas[a] ??= JSON.parse(fs.readFileSync(path.join(STATES, a + ".json"), "utf8")));
+
+/** Buttons and labels renamed in the app after qap-states was made (checked in qap-frontend). */
+const fixSteps = (steps) => steps.flatMap((s) => {
+  if (s.do === "click" && s.text === "Reduce capital") return [{ ...s, text: "Reduce Allocation" }];
+  if (s.do === "click" && s.text === "Check margin") return [{ ...s, text: "Review margin requirement" }];
+  if (s.do === "type" && s.label === "Restart value") return [{ ...s, label: "Account value" }];
+  return [s];
+});
+const out = {};
+const problems = [];
+for (const j of JOURNEYS) for (const s of j.steps) for (const v of s.variants ?? []) {
+  const [a, id] = v.src.split("/");
+  if (a === "wd") { const st = require("./withdraw-gen.cjs").build(id, APP_BASE, area("inv-my-algos").defaults?.api ?? {}); if (!st) problems.push(`${j.id}/${s.id}: no withdraw key ${id}`); else out[v.src] = st; continue; }
+  let file; try { file = area(a); } catch { problems.push(`${j.id}/${s.id}: no area ${a}`); continue; }
+  const st = file.states.find((x) => x.id === id);
+  if (!st) { problems.push(`${j.id}/${s.id}: no state ${v.src}`); continue; }
+  if (st.reachable === false && !j.catalog) problems.push(`${j.id}/${s.id}: ${v.src} is marked unreachable in qap-states`);
+  const su = st.setup ?? {};
+  let route = su.route ?? (file.route ?? "/marketplace").replace(":algoId", su.algoId ?? "qye_plus");
+  let search = su.search ?? null;
+  if (su.scenario != null) search = "?withdrawMock=" + su.scenario;
+  const q = route.indexOf("?");
+  if (q >= 0 && /mock/i.test(route.slice(q))) search ??= route.slice(q);
+  out[v.src] = {
+    title: st.title, description: st.description ?? "",
+    route, search, now: su.now ?? null, signedIn: su.signedIn !== false, holdTimers: su.holdTimers === true,
+    localStorage: su.localStorage ?? {}, confirm: su.confirm, promptAnswer: su.promptAnswer,
+    api: { ...APP_BASE, "GET /requests": [], ...(file.defaults?.api ?? {}), ...(su.api ?? {}) },
+    apiAfterWrite: su.apiAfterWrite ?? null,
+    steps: fixSteps(st.steps ?? []), expectText: st.expectText ?? [],
+  };
+}
+
+// The sample people -> Akash. Every profile-like object's name and email is collected, then swapped everywhere in the text.
+const swaps = new Map([["Anita Deshmukh", PERSON.name], ["anita.deshmukh@example.com", PERSON.email]]);
+const walk = (x) => {
+  if (!x || typeof x !== "object") return;
+  if (typeof x.email === "string" && /@example\.com$/.test(x.email) && x.email !== "support@example.com") {
+    swaps.set(x.email, PERSON.email);
+    if (typeof x.name === "string" && x.name) swaps.set(x.name, PERSON.name);
+  }
+  Object.values(x).forEach(walk);
+};
+walk(out);
+let text = JSON.stringify(out, null, 1);
+for (const [from, to] of [...swaps].sort((a, b) => b[0].length - a[0].length)) text = text.split(from).join(to);
+// Clients are not staff: every profile says so (the demo build opens Top up and Withdraw to investors, see vite.config.ts).
+text = text.replace(/"is_admin": true/g, '"is_admin": false');
+fs.writeFileSync(path.join(HERE, "src/data/states.json"), text);
+console.log(`${Object.keys(out).length} states written; people swapped: ${[...swaps.keys()].join(", ")}`);
+if (problems.length) { console.log("PROBLEMS:\n  " + problems.join("\n  ")); process.exitCode = 1; }
