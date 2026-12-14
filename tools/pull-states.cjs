@@ -49,6 +49,28 @@ for (const j of JOURNEYS) for (const s of j.steps) for (const v of s.variants ??
     apiAfterWrite: su.apiAfterWrite ?? null,
     steps: fixSteps(st.steps ?? []), expectText: st.expectText ?? [],
   };
+  brokerMatchesChecklist(out[v.src]);
+}
+
+/**
+ * qap-states answers GET /broker/login/status with "connected" on every screen, even where the Getting started checklist says the
+ * broker is not connected yet, so the top bar read "Broker connected" at step 2. There, answer as the backend does for someone who
+ * never connected (qap-backend app/routers/broker_login.py _daily_flags + app/broker_login/service.py login_state): not_connected,
+ * popup "first_time", keys set up only once Qode's "Account set-up" step is done. That popup opens by itself in the app (keys not
+ * set up yet, or connect your broker), so the replay presses Later first, as a client would, to show the screen behind it.
+ */
+function brokerMatchesChecklist(s) {
+  const gs = s.api["GET /onboarding/getting-started"], b = s.api["GET /broker/login/status"];
+  const step = (k) => gs?.steps?.find((x) => x.key === k);
+  if (!gs?.visible || !b || !step("broker") || step("broker").done || b.state === "not_connected") return;
+  s.api["GET /broker/login/status"] = {
+    keys_configured: !!step("setup")?.done, past_login: false, ack: false, popup: "first_time",
+    ack_deadline: b.ack_deadline ?? "09:00", timezone: "Asia/Kolkata", expires_on: null, last_login: null,
+    state: "not_connected", days_left: null, label: "Broker not connected", paused_algos: [],
+    banner: { show: false, dismissible: false, action: "Renew now" },
+  };
+  s.steps = [{ do: "click", text: "Later", within: "dialog" }, { do: "wait", ms: 400 }, ...s.steps];
+  (brokerMatchesChecklist.fixed ??= []).push(s.title);
 }
 
 // The sample people -> Akash. Every profile-like object's name and email is collected, then swapped everywhere in the text.
@@ -67,5 +89,6 @@ for (const [from, to] of [...swaps].sort((a, b) => b[0].length - a[0].length)) t
 // Clients are not staff: every profile says so (the demo build opens Top up and Withdraw to investors, see vite.config.ts).
 text = text.replace(/"is_admin": true/g, '"is_admin": false');
 fs.writeFileSync(path.join(HERE, "src/data/states.json"), text);
+console.log(`broker set to not connected (checklist says so): ${(brokerMatchesChecklist.fixed ?? []).length}`);
 console.log(`${Object.keys(out).length} states written; people swapped: ${[...swaps.keys()].join(", ")}`);
 if (problems.length) { console.log("PROBLEMS:\n  " + problems.join("\n  ")); process.exitCode = 1; }
