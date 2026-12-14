@@ -43,10 +43,26 @@ const clientRollout = {
   },
 };
 
+/**
+ * Hosting under a sub-path (GitHub Pages: <user>.github.io/qap-client-demo/): the app loads the FAQ "Getting started" pictures
+ * from the site root (/faq/get-started/). Point them next to frame.html instead, so they load at any path. Also add .nojekyll
+ * (GitHub Pages serves the files as they are).
+ */
+const subPath = {
+  name: "sub-path",
+  transform(this: any, code: string, id: string) {
+    if (!id.split("\\").join("/").endsWith("/apps/web/src/content/GettingStartedArticle.tsx")) return null;
+    const out = code.replace(`const BASE = "/faq/get-started/";`, `const BASE = "./faq/get-started/";`);
+    if (out === code) this.error("sub-path: the FAQ picture folder line was not found in GettingStartedArticle.tsx");
+    return out;
+  },
+  generateBundle(this: any) { this.emitFile({ type: "asset", fileName: ".nojekyll", source: "" }); },
+};
+
 export default {
   root: HERE,
   base: "./",
-  plugins: [fromRepo, clientRollout, react(), tailwind()],
+  plugins: [fromRepo, clientRollout, subPath, react(), tailwind()],
   resolve: {
     alias: [
       { find: /^@qode\/core$/, replacement: REPO + "/packages/core/src/index.ts" },
