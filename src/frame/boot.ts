@@ -1,0 +1,116 @@
+// MUST be the first import of the frame entry: it runs before any app code loads.
+// 1. what to show (journey, step, choices) from the URL hash  2. network kill-switch + fake backend  3. private storage + session
+// 4. query-string samples the app reads itself  5. frozen clock
+import { makeFetch } from "./fixtures";
+import { journeyById } from "../journeys";
+import { fixturesFor, variantOf, type Action, type Choice } from "../journeys/types";
+import STATES from "../data/states.json";
+import { PERSON } from "../data/person";
+
+/** A qap-states step (wider than the lever-built journeys' Action). */
+export type Play = Action | { do: "check"; label: string } | { do: "select"; label: string; value: string } | { do: "key"; key: string } | { do: "freeze" } | { do: "click"; text: string; within?: string };
+type State = {
+  title: string; route: string; search: string | null; now: string | null; signedIn: boolean; holdTimers: boolean;
+  localStorage: Record<string, unknown>; confirm?: boolean; promptAnswer?: string | null;
+  api: Record<string, unknown>; apiAfterWrite: Record<string, unknown> | null; steps: Play[]; expectText: string[];
+};
+
+const w = window as any;
+const log = (u: unknown) => { try { console.warn("[qap-demo] blocked: " + String(u)); } catch { /* ignore */ } };
+
+// ---- what to show: #j=<journey>&s=<step>&c=<choices JSON>&free=1 (free = sandbox: no replay) ----
+const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+export const JOURNEY = journeyById(params.get("j") ?? "") ?? null;
+const step = JOURNEY?.steps.find((s) => s.id === params.get("s")) ?? null;
+let choice: Choice = {};
+try { choice = JSON.parse(params.get("c") ?? "{}"); } catch { /* ignore */ }
+const free = params.get("free") === "1";
+const variant = step ? variantOf(step, choice) : undefined;
+const state: State | null = variant ? ((STATES as Record<string, State>)[variant.src] ?? null) : null;
+
+/** Everything the frame needs, the same shape for both kinds of journey. */
+export const SHOW = {
+  route: state?.route ?? JOURNEY?.route ?? "/marketplace",
+  signedIn: state ? state.signedIn : JOURNEY?.signedIn ?? false,
+  now: state?.now ?? JOURNEY?.now ?? null,
+  play: (free ? [] : state ? state.steps : step?.play ?? []) as Play[],
+  expectText: (!free && state?.expectText) || [],
+  holdTimers: state?.holdTimers ?? false,
+};
+
+// ---- fake backend: nothing ever leaves the page ----
+w.__demoFixtures = state ? { ...state.api } : JOURNEY ? fixturesFor(JOURNEY, choice) : {};
+w.__demoMissing = [] as string[];
+const fake = makeFetch({
+  fx: () => w.__demoFixtures,
+  apiOrigin: "http://localhost:0",
+  onBlocked: log,
+  onMissing: (k) => { if (!w.__demoMissing.includes(k)) w.__demoMissing.push(k); try { console.warn("[qap-demo] no answer for " + k); } catch { /* ignore */ } },
+});
+// A short pause, like a real network, so loading states flash as they do in the app.
+const LATENCY_MS = 250;
+w.fetch = (input: any, init?: any) => {
+  // After the first action (a non-GET), some states answer GETs with the refreshed data.
+  const method = String(init?.method ?? (input && typeof input === "object" ? input.method : undefined) ?? "GET").toUpperCase();
+  // POSTs that only read (the returns chart, the page-view log) are not actions, or the page could switch to the "after" answers before the click.
+  const url = String(typeof input === "string" ? input : input?.url ?? "");
+  const readOnly = /\/returns\/indices|\/activity\/page/.test(url);
+  if (method !== "GET" && !readOnly && state?.apiAfterWrite) w.__demoFixtures = { ...w.__demoFixtures, ...state.apiAfterWrite };
+  return new Promise((r) => setTimeout(r, LATENCY_MS)).then(() => fake(input, init));
+};
+w.XMLHttpRequest = class { open(_m: string, u: string) { log(u); } send() { throw new Error("[qap-demo] network blocked"); } setRequestHeader() {} abort() {} addEventListener() {} removeEventListener() {} };
+w.WebSocket = class { constructor(u: string) { log(u); throw new Error("[qap-demo] network blocked"); } };
+w.EventSource = class { constructor(u: string) { log(u); throw new Error("[qap-demo] network blocked"); } };
+try { Object.defineProperty(navigator, "sendBeacon", { value: (u: string) => { log(u); return false; }, configurable: true }); } catch { /* ignore */ }
+try {
+  Object.defineProperty(navigator, "serviceWorker", {
+    value: { register: (u: string) => { log(u); return Promise.reject(new Error("[qap-demo] blocked")); }, ready: new Promise(() => {}), getRegistrations: () => Promise.resolve([]), addEventListener() {}, removeEventListener() {} },
+    configurable: true,
+  });
+} catch { /* ignore */ }
+// Native pop-ups would freeze the demo: answer them quietly (as the state says, else yes / nothing).
+w.confirm = () => state?.confirm ?? true;
+w.prompt = () => state?.promptAnswer ?? null;
+w.alert = () => undefined;
+// Links that would open a new tab (PDFs, the portfolio dashboard, WhatsApp…) stay inside the demo: nothing opens.
+w.open = (u?: string) => { log(u); return null; };
+
+// ---- private in-memory storage: every load starts clean, nothing is kept ----
+class MemStorage {
+  private m = new Map<string, string>();
+  get length() { return this.m.size; }
+  key(i: number) { return [...this.m.keys()][i] ?? null; }
+  getItem(k: string) { return this.m.has(String(k)) ? this.m.get(String(k))! : null; }
+  setItem(k: string, v: string) { this.m.set(String(k), String(v)); }
+  removeItem(k: string) { this.m.delete(String(k)); }
+  clear() { this.m.clear(); }
+}
+for (const name of ["localStorage", "sessionStorage"]) {
+  try { Object.defineProperty(window, name, { value: new MemStorage(), configurable: true }); } catch { /* ignore */ }
+}
+if (SHOW.signedIn) {
+  const user = { id: PERSON.id, name: PERSON.name, email: PERSON.email, phone: "+91" + PERSON.phone, emailVerified: true, phoneVerified: true, broker: null, availableFunds: 0 };
+  localStorage.setItem("qode.session", JSON.stringify({ token: "demo-token", user }));
+}
+for (const [k, val] of Object.entries(state?.localStorage ?? {})) localStorage.setItem(k, typeof val === "string" ? val : JSON.stringify(val));
+
+// ---- samples the app reads from its own query string (e.g. ?mockMargin=…), keeping the hash ----
+if (state?.search) history.replaceState(null, "", window.location.pathname + (state.search.startsWith("?") ? state.search : "?" + state.search) + window.location.hash);
+
+// ---- frozen clock: dates on screen never drift ----
+if (SHOW.now) {
+  const Real = Date, t0 = Real.parse(SHOW.now);
+  if (!Number.isNaN(t0)) {
+    w.Date = new Proxy(Real, {
+      construct: (t, a) => (a.length ? new (t as any)(...a) : new (t as any)(t0)),
+      apply: () => new Real(t0).toString(),
+      get: (t, k) => (k === "now" ? () => t0 : (t as any)[k]),
+    });
+  }
+}
+
+// The app's own timers, kept so the replay can still wait after "freeze" (which holds brief states like "Confirming…").
+export const nativeSetTimeout: typeof setTimeout = window.setTimeout.bind(window) as any;
+if (SHOW.holdTimers) {
+  w.setTimeout = (fn: any, ms?: number, ...rest: any[]) => (ms === 400 ? 0 : nativeSetTimeout(fn, ms, ...rest));
+}
