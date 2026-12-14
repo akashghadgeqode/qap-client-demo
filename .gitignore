@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+app-src/
+
+# Generated (rebuilt by npm run build when missing): states.json is ~114 MB, over GitHub's file limit.
+src/data/states.json
+tools/plan.json

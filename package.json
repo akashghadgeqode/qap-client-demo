@@ -1,0 +1,11 @@
+{
+  "name": "qap-client-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && node tools/serve.cjs dist 5190",
+    "build": "node tools/prebuild.cjs && node ../qap-frontend/node_modules/vite/bin/vite.js build",
+    "preview": "node tools/serve.cjs dist 5190",
+    "snapshot": "node tools/snapshot.cjs"
+  }
+}
