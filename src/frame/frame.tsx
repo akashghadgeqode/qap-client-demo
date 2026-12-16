@@ -1,7 +1,8 @@
-import { SHOW, nativeSetTimeout } from "./boot"; // must stay first: blocks the network before the app loads
+import { SHOW, JOURNEY, nativeSetTimeout } from "./boot"; // must stay first: blocks the network before the app loads
 import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { PERSON } from "../data/person";
 import { QodeCoreProvider } from "@qode/core";
 import { ToastProvider } from "@qode/ui";
 import "@app/index.css";
@@ -37,7 +38,40 @@ const post = (msg: Record<string, unknown>) => parent.postMessage({ type: "qap-d
 /** Tells the host which page the app is on, so it can show the address. */
 function RouteReporter() {
   const loc = useLocation();
+  const nav = useNavigate();
   useEffect(() => { post({ route: loc.pathname + loc.search }); }, [loc.pathname, loc.search]);
+  // Sandbox checklist: tell the guide when a step's screen shows (all of its words on screen, on its page).
+  const here = loc.pathname + loc.search;
+  useEffect(() => {
+    if (SHOW.play.length) return; // story mode replays; only the sandbox (no replay) keeps a checklist
+    const rules = (JOURNEY?.steps ?? []).flatMap((s) => (s.doneWhen && "text" in s.doneWhen ? [{ id: s.id, ...s.doneWhen }] : []));
+    if (!rules.length) return;
+    const sent = new Set<string>();
+    const check = () => {
+      const txt = document.body.innerText;
+      for (const r of rules) if (!sent.has(r.id) && (!r.route || here.startsWith(r.route)) && r.text.every((t) => txt.includes(t))) { sent.add(r.id); post({ reached: r.id }); }
+    };
+    check();
+    const t = window.setInterval(check, 400);
+    return () => window.clearInterval(t);
+  }, [here]);
+  // "Continue with Google / Microsoft": skip the provider's page, store the session it would hand back
+  // (where supabase-js keeps it) and go to the app's real /auth/callback, which signs in from there.
+  useEffect(() => {
+    (window as any).__qapDemoOAuth = async (provider: string) => {
+      const now = Math.floor(Date.now() / 1000);
+      const user = {
+        id: PERSON.id, aud: "authenticated", role: "authenticated", email: PERSON.email, phone: "",
+        app_metadata: { provider, providers: [provider] }, user_metadata: { full_name: PERSON.name, email: PERSON.email },
+        created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+      };
+      const session = { access_token: "demo-access-token", token_type: "bearer", expires_in: 3600, expires_at: now + 3600, refresh_token: "demo-refresh-token", provider_token: null, user };
+      localStorage.setItem("sb-localhost-auth-token", JSON.stringify(session));
+      await new Promise((r) => setTimeout(r, 400)); // a moment, like the provider's page bouncing back
+      nav("/auth/callback");
+    };
+    return () => { delete (window as any).__qapDemoOAuth; };
+  }, [nav]);
   return null;
 }
 

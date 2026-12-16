@@ -43,6 +43,19 @@ const clientRollout = {
   },
 };
 
+/** Google / Microsoft sign-in would leave for the provider's page. In the demo the frame fakes that round trip
+ *  (window.__qapDemoOAuth, see src/frame/frame.tsx): it lands on the app's real /auth/callback as if signed in. */
+const fakeOAuth = {
+  name: "fake-oauth",
+  enforce: "pre" as const,
+  transform(this: any, code: string, id: string) {
+    if (!id.split("\\").join("/").endsWith("/packages/core/src/auth/authClient.ts")) return null;
+    const head = /export async function signInWithOAuth\(provider: OAuthProvider, redirectTo\?: string\) \{/;
+    if (!head.test(code)) this.error("fake-oauth: signInWithOAuth not found in authClient.ts");
+    return code.replace(head, (m) => m + "\n  if ((window as any).__qapDemoOAuth) return (window as any).__qapDemoOAuth(provider);");
+  },
+};
+
 /**
  * Hosting under a sub-path (GitHub Pages: <user>.github.io/qap-client-demo/): the app loads the FAQ "Getting started" pictures
  * from the site root (/faq/get-started/). Point them next to frame.html instead, so they load at any path. Also add .nojekyll
@@ -62,7 +75,7 @@ const subPath = {
 export default {
   root: HERE,
   base: "./",
-  plugins: [fromRepo, clientRollout, subPath, react(), tailwind()],
+  plugins: [fromRepo, clientRollout, fakeOAuth, subPath, react(), tailwind()],
   resolve: {
     alias: [
       { find: /^@qode\/core$/, replacement: REPO + "/packages/core/src/index.ts" },
