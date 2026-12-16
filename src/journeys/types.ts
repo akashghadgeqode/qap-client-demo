@@ -45,6 +45,13 @@ export type Variant = {
   stops?: boolean;
 };
 
+/** Sandbox checklist: when a step counts as done by the visitor. "call": the app made this backend call and it succeeded
+ *  (`times` successful calls, default 1; a failed one shows the step as an error). "route": the app showed one of these pages. */
+export type DoneWhen = { call: string; times?: number } | { route: string[] } | {
+  /** Every one of these words is on screen at once (optionally only on pages whose address starts with `route`). */
+  text: string[]; route?: string;
+};
+
 export type Step = {
   id: string;
   title: string;
@@ -58,6 +65,11 @@ export type Step = {
   variants?: Variant[];
   /** Label of the variant picker, e.g. "When the margin is checked, the backend says…". */
   ask?: string;
+  /** Sandbox checklist rule; steps without one are not listed as tasks. */
+  doneWhen?: DoneWhen;
+  /** Sandbox checklist: this step is not something the visitor can do (it happens later, e.g. the 4:30 PM check,
+   *  or is another account's situation); it is listed greyed with a pointer to Guided story. */
+  later?: string;
 };
 
 export type Journey = {
@@ -74,6 +86,13 @@ export type Journey = {
   base?: Api;
   levers: Lever[];
   steps: Step[];
+  /** Sandbox starts at this step (default: the first), e.g. when step 1 is a different account than the rest. */
+  sandboxFrom?: string;
+  /** Sandbox: after the visitor's first action, the app reads these checked states' answers (GETs; earlier listed wins),
+   *  e.g. once the broker is connected, the top bar and profile show it connected. */
+  sandboxAfter?: string[];
+  /** Sandbox: answers taken from another checked state from the start (call key -> state), e.g. the profile with its broker. */
+  sandboxStart?: Record<string, string>;
   /** Part of "Every screen" (one option per state), not a guided journey. */
   catalog?: boolean;
   /** Last say over the answers, for levers that share one endpoint (e.g. one verify call answers both codes, in order). */

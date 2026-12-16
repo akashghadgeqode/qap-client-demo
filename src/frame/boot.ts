@@ -1,7 +1,7 @@
 // MUST be the first import of the frame entry: it runs before any app code loads.
 // 1. what to show (journey, step, choices) from the URL hash  2. network kill-switch + fake backend  3. private storage + session
 // 4. query-string samples the app reads itself  5. frozen clock
-import { makeFetch } from "./fixtures";
+import { makeFetch, localPath } from "./fixtures";
 import { journeyById } from "../journeys";
 import { fixturesFor, variantOf, type Action, type Choice } from "../journeys/types";
 import STATES from "../data/states.json";
@@ -29,6 +29,17 @@ const variant = step ? variantOf(step, choice) : undefined;
 const state: State | null = variant ? ((STATES as Record<string, State>)[variant.src] ?? null) : null;
 
 /** Everything the frame needs, the same shape for both kinds of journey. */
+// Guided story is view-only: the visitor's own clicks and typing are stopped (scrolling still works). The replay's
+// clicks are made by code (not "trusted" events), so they still go through. Sandbox (free) is fully clickable.
+if (!free && JOURNEY) {
+  const stop = (e: Event) => { if (e.isTrusted) { e.preventDefault(); e.stopImmediatePropagation(); } };
+  for (const t of ["click", "dblclick", "mousedown", "mouseup", "pointerdown", "pointerup", "touchstart", "keydown", "keypress", "keyup", "contextmenu", "dragstart"])
+    window.addEventListener(t, stop, true);
+  const css = document.createElement("style");
+  css.textContent = "*{cursor:default !important}";
+  document.head.appendChild(css);
+}
+
 export const SHOW = {
   route: state?.route ?? JOURNEY?.route ?? "/marketplace",
   signedIn: state ? state.signedIn : JOURNEY?.signedIn ?? false,
@@ -39,7 +50,36 @@ export const SHOW = {
 };
 
 // ---- fake backend: nothing ever leaves the page ----
-w.__demoFixtures = state ? { ...state.api } : JOURNEY ? fixturesFor(JOURNEY, choice) : {};
+// Sandbox in a state-built journey starts at step 1 but may click on to later screens: add the answers of every
+// step's usual outcome (an earlier step's answer wins where two say different things).
+const usualStates = (): State[] => (JOURNEY?.steps ?? []).map((s) => s.variants?.[0]).filter(Boolean)
+  .map((v) => (STATES as Record<string, State>)[v!.src]).filter(Boolean);
+const mergeAll = (pick: (s: State) => Record<string, unknown> | null) => {
+  const out: Record<string, unknown> = {};
+  for (const s of usualStates()) for (const [k, val] of Object.entries(pick(s) ?? {})) if (!(k in out)) out[k] = val;
+  return out;
+};
+const sandboxAfter = (): Record<string, unknown> => {
+  const out: Record<string, unknown> = {};
+  for (const src of JOURNEY?.sandboxAfter ?? []) for (const [k, val] of Object.entries((STATES as Record<string, State>)[src]?.api ?? {})) if (k.startsWith("GET ") && !(k in out)) out[k] = val;
+  return out;
+};
+const merged = free && state ? { api: { ...mergeAll((s) => s.api), ...state.api }, after: { ...mergeAll((s) => s.apiAfterWrite), ...(state.apiAfterWrite ?? {}), ...sandboxAfter() } } : null;
+// Sandbox follows the usual path, so a typed email / SMS code is accepted and signs in (any 6 digits), as the real
+// Supabase would answer. Only added where the journey's own answers have none.
+const signedInSession = () => {
+  const t = SHOW_NOW_ISO ? Date.parse(SHOW_NOW_ISO) : Date.now();
+  const user = { id: PERSON.id, aud: "authenticated", role: "authenticated", email: PERSON.email, phone: "91" + PERSON.phone,
+    app_metadata: { provider: "email", providers: ["email", "phone"] }, user_metadata: { full_name: PERSON.name },
+    created_at: new Date(t).toISOString(), updated_at: new Date(t).toISOString() };
+  return { access_token: "demo-access-token", token_type: "bearer", expires_in: 3600, expires_at: Math.floor(t / 1000) + 3600, refresh_token: "demo-refresh-token", user };
+};
+const SHOW_NOW_ISO = state?.now ?? JOURNEY?.now ?? null;
+if (merged) for (const [k, src] of Object.entries(JOURNEY?.sandboxStart ?? {})) { const val = (STATES as Record<string, State>)[src]?.api?.[k]; if (val !== undefined) merged.api[k] = val; }
+if (merged && !("POST /dummy/auth/v1/verify" in merged.api)) merged.api["POST /dummy/auth/v1/verify"] = signedInSession();
+if (merged && !("GET /dummy/auth/v1/user" in merged.api)) merged.api["GET /dummy/auth/v1/user"] = signedInSession().user;
+w.__demoFixtures = merged ? merged.api : state ? { ...state.api } : JOURNEY ? fixturesFor(JOURNEY, choice) : {};
+const afterWrite = merged ? (Object.keys(merged.after).length ? merged.after : null) : state?.apiAfterWrite ?? null;
 w.__demoMissing = [] as string[];
 const fake = makeFetch({
   fx: () => w.__demoFixtures,
@@ -55,8 +95,10 @@ w.fetch = (input: any, init?: any) => {
   // POSTs that only read (the returns chart, the page-view log) are not actions, or the page could switch to the "after" answers before the click.
   const url = String(typeof input === "string" ? input : input?.url ?? "");
   const readOnly = /\/returns\/indices|\/activity\/page/.test(url);
-  if (method !== "GET" && !readOnly && state?.apiAfterWrite) w.__demoFixtures = { ...w.__demoFixtures, ...state.apiAfterWrite };
-  return new Promise((r) => setTimeout(r, LATENCY_MS)).then(() => fake(input, init));
+  if (method !== "GET" && !readOnly && afterWrite) w.__demoFixtures = { ...w.__demoFixtures, ...afterWrite };
+  // Tell the guide which backend call was made and how it went (the sandbox checklist ticks from these).
+  const report = (status: number) => { const lp = localPath(url, "http://localhost:0"); if (lp) try { parent.postMessage({ type: "qap-demo", call: method + " " + lp.path, status }, "*"); } catch { /* ignore */ } };
+  return new Promise((r) => setTimeout(r, LATENCY_MS)).then(() => fake(input, init)).then((res) => { report(res.status); return res; });
 };
 w.XMLHttpRequest = class { open(_m: string, u: string) { log(u); } send() { throw new Error("[qap-demo] network blocked"); } setRequestHeader() {} abort() {} addEventListener() {} removeEventListener() {} };
 w.WebSocket = class { constructor(u: string) { log(u); throw new Error("[qap-demo] network blocked"); } };

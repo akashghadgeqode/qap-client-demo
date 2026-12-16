@@ -23,6 +23,7 @@ const writeView = (v: View) => history.replaceState(null, "", "#" + new URLSearc
 const optionOf = (l: Lever, c: Choice) => l.options.find((o) => o.id === c[l.id]) ?? l.options.find((o) => o.id === l.happy)!;
 /** Lever-built journeys (signup) compose answers from levers; the others pick a checked state per step. */
 const leverBuilt = (j: Journey) => j.levers.length > 0;
+const hasTasks = (j: Journey) => j.steps.some((s) => s.doneWhen);
 
 function App() {
   const [v, setV] = useState<View>(readView);
@@ -33,27 +34,31 @@ function App() {
   useEffect(() => localStorage.setItem("qap-demo-every", showEvery ? "1" : "0"), [showEvery]);
   useEffect(() => { if (!showEvery && journey.catalog) setV((x) => ({ ...x, j: GUIDED[0].id, s: GUIDED[0].steps[0].id, c: happyChoice(GUIDED[0]) })); }, [showEvery]); // eslint-disable-line
   const byLevers = leverBuilt(journey);
-  const stepIdx = journey.steps.findIndex((s) => s.id === v.s);
+  // Sandbox always starts at the journey's first screen; the steps (and jumping into the middle) are story-only.
+  const stepIdx = v.m === "sandbox" ? Math.max(0, journey.steps.findIndex((s) => s.id === journey.sandboxFrom)) : Math.max(0, journey.steps.findIndex((s) => s.id === v.s));
   const step = journey.steps[stepIdx];
-  const variant = variantOf(step, v.c);
-  const showSteps = v.m === "story" || !byLevers;
+  // Sandbox is the usual (happy) path only: no "What if" choices, every answer is the usual one.
+  const choice: Choice = v.m === "sandbox" ? happyChoice(journey) : v.c;
+  const variant = variantOf(step, choice);
+  const showSteps = v.m === "story";
 
   // Levers in view: story shows the step's own; a lever-built sandbox shows all of the journey's.
-  const shown: Lever[] = !byLevers ? [] : v.m === "story" ? (step.levers ?? []).map((id) => journey.levers.find((l) => l.id === id)!) : journey.levers;
+  const shown: Lever[] = !byLevers || v.m === "sandbox" ? [] : v.m === "story" ? (step.levers ?? []).map((id) => journey.levers.find((l) => l.id === id)!) : journey.levers;
   // Story: an outcome that ends the path on this or an earlier step means there is no "next" screen.
   const before = journey.steps.slice(0, stepIdx + 1);
   const seen = new Set(before.flatMap((s) => s.levers ?? []));
-  const stopLever = journey.levers.find((l) => seen.has(l.id) && optionOf(l, v.c).stops);
-  const stopStep = journey.catalog ? undefined : before.find((s) => variantOf(s, v.c)?.stops);
-  const stopLabel = stopLever ? optionOf(stopLever, v.c).label : stopStep ? variantOf(stopStep, v.c)!.label : null;
+  const stopLever = journey.levers.find((l) => seen.has(l.id) && optionOf(l, choice).stops);
+  const stopStep = journey.catalog ? undefined : before.find((s) => variantOf(s, choice)?.stops);
+  const stopLabel = stopLever ? optionOf(stopLever, choice).label : stopStep ? variantOf(stopStep, choice)!.label : null;
 
   // The frame reloads whenever what it should show changes.
   const frameHash = useMemo(() => {
-    const p = new URLSearchParams({ j: journey.id, c: JSON.stringify(v.c) });
-    if (showSteps) p.set("s", step.id);
+    const p = new URLSearchParams({ j: journey.id, c: JSON.stringify(choice) });
+    // State-built journeys need the step to know which checked state to open (in sandbox: the first one).
+    if (showSteps || !byLevers) p.set("s", step.id);
     if (v.m === "sandbox") p.set("free", "1");
     return p.toString();
-  }, [journey.id, step.id, v.m, v.c, showSteps]);
+  }, [journey.id, step.id, v.m, choice, showSteps, byLevers]); // eslint-disable-line
   const [reloads, setReloads] = useState(0);
   // Fit a 1920 x 1080 screen into the stage: scale = the smaller of width and height (less the address bar) ratios.
   const stageRef = useRef<HTMLElement>(null), barRef = useRef<HTMLDivElement>(null);
@@ -74,12 +79,18 @@ function App() {
   }, []);
   const [phase, setPhase] = useState<"playing" | "ready">("playing");
   const [route, setRoute] = useState("");
-  useEffect(() => { setPhase("playing"); setRoute(""); }, [frameHash, reloads]);
+  // What the visitor has done in this load of the app (backend calls and pages seen), for the sandbox checklist.
+  const [calls, setCalls] = useState<{ key: string; status: number }[]>([]);
+  const [visited, setVisited] = useState<string[]>([]);
+  const [reached, setReached] = useState<string[]>([]);
+  useEffect(() => { setPhase("playing"); setRoute(""); setCalls([]); setVisited([]); setReached([]); }, [frameHash, reloads]);
   useEffect(() => {
     const on = (e: MessageEvent) => {
       const d = e.data;
       if (!d || d.type !== "qap-demo") return;
-      if (d.route) setRoute(d.route);
+      if (d.route) { setRoute(d.route); setVisited((x) => (x.includes(d.route) ? x : [...x, d.route])); }
+      if (d.reached) setReached((x) => (x.includes(d.reached) ? x : [...x, d.reached]));
+      if (d.call) setCalls((x) => [...x, { key: d.call, status: d.status }]);
       if (d.phase) setPhase(d.phase);
     };
     window.addEventListener("message", on);
@@ -87,10 +98,29 @@ function App() {
   }, []);
 
   const go = (patch: Partial<View>) => setV((x) => ({ ...x, ...patch }));
+  // Sandbox lists only journeys with something to do (a checklist); e.g. Getting started has none.
+  useEffect(() => { if (v.m === "sandbox" && !journey.catalog && !hasTasks(journey)) { const j = GUIDED.find(hasTasks)!; go({ j: j.id, s: j.steps[0].id, c: happyChoice(j) }); } }, [v.m, journey.id]); // eslint-disable-line
   const openJourney = (j: Journey) => go({ j: j.id, s: j.steps[0].id, c: happyChoice(j) });
   const pick = (key: string, id: string) => go({ c: { ...v.c, [key]: id } });
   const resetAll = () => go({ c: happyChoice(journey) });
   const stepLocked = (i: number) => v.m === "story" && !!stopLabel && i > stepIdx;
+
+  // Sandbox checklist: a step is done once its rule is met; a failed call on the way shows it as an error.
+  const taskStatus = (s: Step): "done" | "error" | "todo" => {
+    const d = s.doneWhen;
+    if (!d) return "todo";
+    if ("text" in d) return reached.includes(s.id) ? "done" : "todo";
+    if ("route" in d) return visited.some((r) => d.route.some((x) => r === x || r.startsWith(x + "?") || r.startsWith(x + "/"))) ? "done" : "todo";
+    const mine = calls.filter((c) => c.key === d.call), need = d.times ?? 1;
+    const ok = mine.filter((c) => c.status < 400).length;
+    if (ok >= need) return "done";
+    const last = mine[mine.length - 1];
+    return last && last.status >= 400 && ok === need - 1 ? "error" : "todo";
+  };
+  const tasks = v.m === "sandbox" ? journey.steps.filter((s) => s.doneWhen) : [];
+  const laterSteps: Step[] = []; // happy-path sandbox: steps the visitor can't do are left out
+  const doneCount = tasks.filter((s) => taskStatus(s) === "done").length;
+  const nextTask = tasks.find((s) => taskStatus(s) !== "done");
 
   const radio = (key: string, chosen: string, options: { id: string; label: string }[], usual: string) => options.map((o) => (
     <label key={o.id} className={"opt" + (chosen === o.id ? " on" : "")}>
@@ -113,19 +143,37 @@ function App() {
           <button role="tab" aria-selected={v.m === "sandbox"} className={v.m === "sandbox" ? "on" : ""} onClick={() => go({ m: "sandbox" })}>Sandbox</button>
         </div>
 
-        {([["Journeys", GUIDED], ["Every screen", EVERY]] as const).map(([head, list]) => (
+        {/* "Every screen" is hidden from the sidebar; it only appears when a direct link opens one of its screens. */}
+        {(journey.catalog ? ([["Journeys", GUIDED], ["Every screen", EVERY]] as const) : ([["Journeys", GUIDED]] as const)).map(([head, list]) => (
         <section className="block" key={head}>
-          {head === "Every screen" ? (
-            <label className="every-toggle">
-              <input type="checkbox" checked={showEvery} onChange={(e) => setShowEvery(e.target.checked)} />
-              <span>Show every screen</span>
-            </label>
-          ) : <h3>{head}</h3>}
+          <h3>{head}</h3>
           {head === "Every screen" && showEvery && <p className="muted" style={{ margin: "-4px 0 8px" }}>Every state of each part of the app, grouped as in the app. Notes are the team's technical notes.</p>}
           {(head !== "Every screen" || showEvery) && <ul className="journeys">
-            {list.map((j) => (
+            {list.filter((j) => v.m === "story" || j.catalog || hasTasks(j)).map((j) => (
               <li key={j.id}>
                 <button className={"jrn" + (j.id === journey.id ? " on" : "")} onClick={() => openJourney(j)}>{j.title}</button>
+                {j.id === journey.id && tasks.length > 0 && (
+                  <div className="tasks">
+                    <p className="tasks-head">Your tasks <span>{doneCount} of {tasks.length} done</span></p>
+                    <ol className="steps">
+                      {tasks.map((s, i) => {
+                        const st = taskStatus(s);
+                        return (
+                          <li key={s.id} className={"task " + st + (s === nextTask ? " next" : "")}>
+                            <span className="num">{st === "done" ? "\u2713" : st === "error" ? "!" : i + 1}</span>
+                            <span>{s.title}{st === "error" && <em> — that didn't go through; try again</em>}</span>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                    {laterSteps.length > 0 && (
+                      <ul className="later">
+                        {laterSteps.map((s) => <li key={s.id}><b>{s.title}</b> — {s.later} <button className="link" onClick={() => go({ m: "story", s: s.id })}>See it in Guided story</button></li>)}
+                      </ul>
+                    )}
+                    {doneCount === tasks.length && <p className="tasks-done">All done. Press Restart to do it again.</p>}
+                  </div>
+                )}
                 {j.id === journey.id && showSteps && (
                   <ol className="steps">
                     {j.steps.map((s: Step, i) => (
@@ -146,20 +194,18 @@ function App() {
         <section className="block why">
           <h3>Why you see this <span className="draft">Draft</span></h3>
           <p>{showSteps ? step.why : journey.summary}</p>
-          {variant && <p className="why-opt"><b>{variant.label}:</b> {variant.why}</p>}
+          {v.m === "story" && variant && <p className="why-opt"><b>{variant.label}:</b> {variant.why}</p>}
           {shown.filter((l) => v.m === "story" || optionOf(l, v.c).id !== l.happy).map((l) => (
             <p key={l.id} className="why-opt"><b>{optionOf(l, v.c).label}:</b> {optionOf(l, v.c).why}</p>
           ))}
           {v.m === "sandbox" && (
             <p className="muted">
-              {byLevers
-                ? "Click through the real screens yourself (any 6-digit code works). The levers below decide how the backend answers; changing one starts the page again."
-                : "The page opens where this step starts, with the backend set to the answer below. Click through it yourself."}
+              Click through the usual path yourself{byLevers ? " (any 6-digit code works)" : ""}; your tasks tick as you go. To see what happens when the backend says no, use Guided story.
             </p>
           )}
         </section>
 
-        {(shown.length > 0 || (step.variants && step.variants.length > 1)) && (
+        {v.m === "story" && (shown.length > 0 || (step.variants && step.variants.length > 1)) && (
           <section className="block">
             <h3>What if the backend…</h3>
             {step.variants && step.variants.length > 1 && (
@@ -193,6 +239,7 @@ function App() {
           <div className="bar" ref={barRef}>
             <span className="dots"><i /><i /><i /></span>
             <span className="addr">qodealgo.qodeinvest.com{route}</span>
+            {v.m === "story" && <span className="viewonly" title="Use Next and Back on the left; switch to Sandbox to click around yourself">View only · use Sandbox to click around</span>}
             <button className="link" onClick={() => setReloads((n) => n + 1)} title="Start this screen again">Restart</button>
           </div>
           <div className="viewport" style={{ height: SCREEN_H * scale }}>

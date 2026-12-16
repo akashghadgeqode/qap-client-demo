@@ -108,13 +108,13 @@ export const signup: Journey = {
     },
   ],
   steps: [
-    { id: "open", title: "Open the sign-up page", why: "Signing up needs your name, an email and an Indian mobile number. Both are checked with a one-time code.", play: [], levers: [] },
-    { id: "email", title: "Verify your email", why: "Before sending a code, the backend checks the email isn't already used.", play: toEmailSent, levers: ["emailCheck"] },
-    { id: "emailCode", title: "Enter the email code", why: "The code proves the email is yours.", play: toEmailOk, levers: ["emailCode"] },
-    { id: "phone", title: "Verify your phone", why: "The phone can only be verified after the email.", play: toPhoneSent, levers: ["smsSend"] },
-    { id: "phoneCode", title: "Enter the SMS code", why: "With both verified, the account can be created.", play: toBothOk, levers: ["smsCode"] },
-    { id: "create", title: "Create the account", why: "The account is made on Qode's side only now, after both checks.", play: toCreated, levers: ["create"] },
-    { id: "access", title: "Wait for access", why: "Every new account is reviewed by the team before it can use the platform.", play: toCreated, levers: ["access"] },
+    { id: "open", title: "Open the sign-up page", why: "Signing up needs your name, an email and an Indian mobile number. Both are checked with a one-time code.", play: [], levers: [], doneWhen: { route: ["/signup"] } },
+    { id: "email", title: "Verify your email", why: "Before sending a code, the backend checks the email isn't already used.", play: toEmailSent, levers: ["emailCheck"], doneWhen: { call: "POST /dummy/auth/v1/otp" } },
+    { id: "emailCode", title: "Enter the email code", why: "The code proves the email is yours.", play: toEmailOk, levers: ["emailCode"], doneWhen: { call: "POST /dummy/auth/v1/verify" } },
+    { id: "phone", title: "Verify your phone", why: "The phone can only be verified after the email.", play: toPhoneSent, levers: ["smsSend"], doneWhen: { call: "PUT /dummy/auth/v1/user" } },
+    { id: "phoneCode", title: "Enter the SMS code", why: "With both verified, the account can be created.", play: toBothOk, levers: ["smsCode"], doneWhen: { call: "POST /dummy/auth/v1/verify", times: 2 } },
+    { id: "create", title: "Create the account", why: "The account is made on Qode's side only now, after both checks.", play: toCreated, levers: ["create"], doneWhen: { call: "POST /profile/complete-signup" } },
+    { id: "access", title: "Wait for access", why: "Every new account is reviewed by the team before it can use the platform.", play: toCreated, levers: ["access"], doneWhen: { route: ["/thank-you", "/marketplace"] } },
   ],
   // Supabase checks both codes on one call: the first answer is the email code, the second the SMS code.
   finalize: (api, c) => ({
