@@ -88,9 +88,8 @@ const fake = makeFetch({
   onBlocked: log,
   onMissing: (k) => { if (!w.__demoMissing.includes(k)) w.__demoMissing.push(k); try { console.warn("[qap-demo] no answer for " + k); } catch { /* ignore */ } },
 });
-// A short pause, like a real network, so loading states flash as they do in the app.
-// Guided story replays many calls in a row, so it waits less; Sandbox keeps a realistic pause.
-const LATENCY_MS = free ? 250 : 80;
+// No added network pause: answers come back as fast as the page can take them.
+const LATENCY_MS = 0;
 w.fetch = (input: any, init?: any) => {
   // After the first action (a non-GET), some states answer GETs with the refreshed data.
   const method = String(init?.method ?? (input && typeof input === "object" ? input.method : undefined) ?? "GET").toUpperCase();

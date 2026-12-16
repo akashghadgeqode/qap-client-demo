@@ -126,7 +126,7 @@ async function waitFor<T>(fn: () => T | null | undefined, ms = 10000): Promise<T
   for (;;) { const v = fn(); if (v) return v; if (performance.now() > end) throw new Error("not found"); await sleep(50); }
 }
 /** Resolves once the page has stopped changing for `quiet` ms (or after `max`). */
-function settle(quiet = 250, max = 3000): Promise<void> {
+function settle(quiet = 120, max = 2000): Promise<void> {
   return new Promise((res) => {
     let t = nativeSetTimeout(done, quiet); const hard = nativeSetTimeout(done, max);
     const mo = new MutationObserver(() => { clearTimeout(t); t = nativeSetTimeout(done, quiet); });
@@ -169,7 +169,7 @@ async function play() {
   post({ phase: "playing" });
   const failed: string[] = [];
   let last: HTMLElement | null = null; // where the last action happened: shown on screen at the end
-  await sleep(SHOW.holdTimers ? 300 : 700); await settle();
+  await sleep(SHOW.holdTimers ? 300 : 150); await settle();
   for (const s of SHOW.play as any[]) {
     try {
       // A click waits for the button to turn on; a state that clicks a switched-off control (to show why it is off) gets it after 4 s.
@@ -210,7 +210,7 @@ async function play() {
   // Long pages (Withdraw): bring the part the step is about into view, unless it left the page or sits in a pop-up.
   if (last?.isConnected && !last.closest("[role=dialog],[role=alertdialog],dialog")) last.scrollIntoView({ block: "center" });
   const until = performance.now() + 8000;
-  while (gone().length && performance.now() < until) await sleep(250);
+  while (gone().length && performance.now() < until) await sleep(50);
   post({ phase: "ready", failed, missingText: gone(), missing: (window as any).__demoMissing ?? [] });
 }
 void play();
