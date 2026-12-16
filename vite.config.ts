@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 
 // The demo renders the REAL app components from qap-frontend, imported by path (never copied).
 // Tools and libraries come from qap-frontend's node_modules; nothing is installed or written there.
@@ -56,6 +57,16 @@ const fakeOAuth = {
   },
 };
 
+/** Recorded states, one small file each (dist/states/<area>__<id>.json): the frame fetches only the ones a screen needs
+ *  (src/frame/entry.ts) instead of carrying all of them (~67 MB) in its code. */
+const splitStates = {
+  name: "split-states",
+  generateBundle(this: any) {
+    const all = JSON.parse(readFileSync(path.join(HERE, "src/data/states.json"), "utf8")) as Record<string, unknown>;
+    for (const [key, st] of Object.entries(all)) this.emitFile({ type: "asset", fileName: "states/" + key.replace(/\//g, "__") + ".json", source: JSON.stringify(st) });
+  },
+};
+
 /**
  * Hosting under a sub-path (GitHub Pages: <user>.github.io/qap-client-demo/): the app loads the FAQ "Getting started" pictures
  * from the site root (/faq/get-started/). Point them next to frame.html instead, so they load at any path. Also add .nojekyll
@@ -75,7 +86,7 @@ const subPath = {
 export default {
   root: HERE,
   base: "./",
-  plugins: [fromRepo, clientRollout, fakeOAuth, subPath, react(), tailwind()],
+  plugins: [fromRepo, clientRollout, fakeOAuth, splitStates, subPath, react(), tailwind()],
   resolve: {
     alias: [
       { find: /^@qode\/core$/, replacement: REPO + "/packages/core/src/index.ts" },

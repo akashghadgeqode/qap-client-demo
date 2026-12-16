@@ -4,7 +4,6 @@
 import { makeFetch, localPath } from "./fixtures";
 import { journeyById } from "../journeys";
 import { fixturesFor, variantOf, type Action, type Choice } from "../journeys/types";
-import STATES from "../data/states.json";
 import { PERSON } from "../data/person";
 
 /** A qap-states step (wider than the lever-built journeys' Action). */
@@ -16,6 +15,8 @@ type State = {
 };
 
 const w = window as any;
+/** Only the states this screen needs, fetched by entry.ts before boot runs. */
+const STATES: Record<string, State> = w.__demoStates ?? {};
 const log = (u: unknown) => { try { console.warn("[qap-demo] blocked: " + String(u)); } catch { /* ignore */ } };
 
 // ---- what to show: #j=<journey>&s=<step>&c=<choices JSON>&free=1 (free = sandbox: no replay) ----
@@ -88,7 +89,8 @@ const fake = makeFetch({
   onMissing: (k) => { if (!w.__demoMissing.includes(k)) w.__demoMissing.push(k); try { console.warn("[qap-demo] no answer for " + k); } catch { /* ignore */ } },
 });
 // A short pause, like a real network, so loading states flash as they do in the app.
-const LATENCY_MS = 250;
+// Guided story replays many calls in a row, so it waits less; Sandbox keeps a realistic pause.
+const LATENCY_MS = free ? 250 : 80;
 w.fetch = (input: any, init?: any) => {
   // After the first action (a non-GET), some states answer GETs with the refreshed data.
   const method = String(init?.method ?? (input && typeof input === "object" ? input.method : undefined) ?? "GET").toUpperCase();
