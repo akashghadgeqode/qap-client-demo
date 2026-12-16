@@ -98,7 +98,24 @@ w.fetch = (input: any, init?: any) => {
   if (method !== "GET" && !readOnly && afterWrite) w.__demoFixtures = { ...w.__demoFixtures, ...afterWrite };
   // Tell the guide which backend call was made and how it went (the sandbox checklist ticks from these).
   const report = (status: number) => { const lp = localPath(url, "http://localhost:0"); if (lp) try { parent.postMessage({ type: "qap-demo", call: method + " " + lp.path, status }, "*"); } catch { /* ignore */ } };
-  return new Promise((r) => setTimeout(r, LATENCY_MS)).then(() => fake(input, init)).then((res) => { report(res.status); return res; });
+  // Sandbox: some actions change what the app reads next (e.g. a placed top-up now shows in the Pending tab).
+  const afterCall = (status: number) => {
+    const lp = localPath(url, "http://localhost:0");
+    if (!free || !lp || status >= 400) return;
+    for (const rule of JOURNEY?.sandboxOnCall ?? []) {
+      if (rule.call !== method + " " + lp.path) continue;
+      let body: any = null;
+      try { body = typeof init?.body === "string" ? JSON.parse(init.body) : null; } catch { /* ignore */ }
+      for (const [k, src] of Object.entries(rule.answers)) {
+        let val: any = (STATES as Record<string, State>)[src]?.api?.[k];
+        if (val === undefined) continue;
+        val = JSON.parse(JSON.stringify(val));
+        if (rule.bodyAmount && Array.isArray(val) && val[0] && typeof body?.amount === "number") val[0].amount = body.amount;
+        w.__demoFixtures = { ...w.__demoFixtures, [k]: val };
+      }
+    }
+  };
+  return new Promise((r) => setTimeout(r, LATENCY_MS)).then(() => fake(input, init)).then((res) => { afterCall(res.status); report(res.status); return res; });
 };
 w.XMLHttpRequest = class { open(_m: string, u: string) { log(u); } send() { throw new Error("[qap-demo] network blocked"); } setRequestHeader() {} abort() {} addEventListener() {} removeEventListener() {} };
 w.WebSocket = class { constructor(u: string) { log(u); throw new Error("[qap-demo] network blocked"); } };

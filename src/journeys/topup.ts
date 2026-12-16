@@ -6,6 +6,8 @@ export const topup: Journey = {
   title: "Top up",
   summary: "Add money to a running algo. The request is checked against your margin at 4:30 PM and applied if it passes.",
   levers: [],
+  // Sandbox: once you confirm, your new top-up waits in the Pending requests tab, with the amount you typed.
+  sandboxOnCall: [{ call: "POST /algos/qye_plus/topup", answers: { "GET /requests?status=pending": "inv-topup-eod/eod-pending-accepted" }, bodyAmount: true }],
   steps: [
     { id: "amount", title: "Open Top up", why: "Top up shows your current capital, the top-up and the new capital, and when it applies.", variants: [v("amount", "Amount step", "Type how much to add.", "inv-topup-eod/eod-amount")], doneWhen: { text: ["How much do you want to add?", "When it applies"] } },
     { id: "typed", title: "Type the amount", why: "The new capital updates as you type.", variants: [v("typed", "Amount typed", "The new capital is shown.", "inv-topup-eod/eod-amount-typed")], doneWhen: { text: ["Topping up", "takes your capital to"] } },
@@ -25,7 +27,7 @@ export const topup: Journey = {
         v("sending", "Is still working", "Confirming…", "inv-topup-eod/eod-submitting", true),
         v("refused", "Refuses: box not agreed", "The backend needs the agreement.", "inv-topup-eod/eod-error-disclaimer", true),
       ], doneWhen: { text: ["Top-up request submitted", "Your top-up request has been received"] } },
-    { id: "waiting", title: "Waiting for the 4:30 PM check", why: "Until the check, the request sits in Pending.", variants: [v("accepted", "Awaiting the check", "The Pending tab shows it.", "inv-topup-eod/eod-pending-accepted")], later: "Waits for the 4:30 PM check" },
+    { id: "waiting", title: "Waiting for the 4:30 PM check", why: "Until the check, the request sits in Pending.", variants: [v("accepted", "Awaiting the check", "The Pending tab shows it.", "inv-topup-eod/eod-pending-accepted")], doneWhen: { text: ["Awaiting confirmation"], route: "/my-algos" } },
     { id: "result", title: "Check result", why: "At 4:30 PM your margin is checked with the day's figures.", ask: "At 4:30 PM the check finds…",
       variants: [
         v("approved", "Enough margin", "The top-up is approved and moves to Closed requests.", "inv-topup-eod/eod-closed"),

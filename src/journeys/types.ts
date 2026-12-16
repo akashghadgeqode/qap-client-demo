@@ -93,6 +93,9 @@ export type Journey = {
   sandboxAfter?: string[];
   /** Sandbox: answers taken from another checked state from the start (call key -> state), e.g. the profile with its broker. */
   sandboxStart?: Record<string, string>;
+  /** Sandbox: once this call succeeds, these answers come from a checked state (call key -> state); with `bodyAmount`,
+   *  the first item of a list answer takes the amount the visitor sent (e.g. the new top-up in the Pending tab). */
+  sandboxOnCall?: { call: string; answers: Record<string, string>; bodyAmount?: boolean }[];
   /** Part of "Every screen" (one option per state), not a guided journey. */
   catalog?: boolean;
   /** Last say over the answers, for levers that share one endpoint (e.g. one verify call answers both codes, in order). */
