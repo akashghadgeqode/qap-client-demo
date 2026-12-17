@@ -1,5 +1,10 @@
 # Checkpoint log (newest first)
 
+## 2026-12-17 (evening) — left bar redesign, more catalogue trimming
+- Left bar: Journeys / Every screen toggle in the fixed bottom bar (with Back/Next); list on top, variations + "why" below, each half scrolls on its own with gold scroll bars; selection scrolls into view smoothly; Every screen is numbered. Keyboard shortcuts also work when the screen holds focus (frame forwards keys to the host).
+- Every screen: also removed the old staff Top up flow (23 screens, plus cancel-top-up dialog; the app no longer has "Top up capital"), XTS/unsupported Orders and Account, impossible "no date" login expiry, My Algos margin groups. All hidden via HIDE in tools/gen-catalog.cjs.
+- Checked ok on the final build: all-inv-my-algos, all-inv-auth, all-inv-market, all-inv-portfolio, all-inv-account (earlier builds). Not re-run: reports, help, withdrawal, topup-eod, margin areas. Sandbox click-throughs still not done.
+
 ## 2026-12-17 (later) — polish after Akash's testing
 - Reduce is now 12 steps (replace split in three); Margin step 8 "Balances can't be read" fixed (red dot, no ₹ reduce-to figure); Top up "live" shows My Algos; below-min Deploy shows the typed value; old Margin health step and no-broker top bar fixed.
 - Host: keyboard shortcuts (arrows = steps/outcomes, Backspace = usual; also work when the screen has focus), numbered journeys, selected journey on top, What-if on top with Reset button, sticky Back/Next, Every screen above Journeys when browsing the catalogue. Frame waits end when the page is quiet (faster).

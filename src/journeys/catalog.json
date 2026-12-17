@@ -1315,7 +1315,7 @@
    {
     "id": "cancel-request",
     "title": "Cancel request",
-    "why": "8 screens in this group. Pick one below.",
+    "why": "7 screens in this group. Pick one below.",
     "ask": "Show the screen where…",
     "variants": [
      {
@@ -1329,12 +1329,6 @@
       "label": "Cancel reduction: confirm",
       "why": "Same dialog for a reduction.",
       "src": "inv-my-algos/mya-cancel-reduce-dialog"
-     },
-     {
-      "id": "mya-cancel-topup-dialog",
-      "label": "Cancel top up: confirm",
-      "why": "Same dialog for a top up.",
-      "src": "inv-my-algos/mya-cancel-topup-dialog"
      },
      {
       "id": "mya-cancel-keep",
@@ -1525,152 +1519,6 @@
       "label": "Keep algo running",
       "why": "Keep algo running closes the popup and nothing is sent.",
       "src": "inv-my-algos/mya-unsub-keep-running"
-     }
-    ]
-   },
-   {
-    "id": "top-up-staff",
-    "title": "Top up (staff)",
-    "why": "23 screens in this group. Pick one below.",
-    "ask": "Show the screen where…",
-    "variants": [
-     {
-      "id": "mya-topup-amount",
-      "label": "Top up, amount step",
-      "why": "Staff: Top up capital sheet. Three progress bars (Amount, Margin check, Confirm), the question, an empty amount box, the current/new capital box, the When it applies note; Continue is off until an amount is typed.",
-      "src": "inv-my-algos/mya-topup-amount"
-     },
-     {
-      "id": "mya-topup-amount-typed",
-      "label": "Top up, amount typed",
-      "why": "After typing 5,00,000 the amount is shown in words, the box shows +₹5,00,000 and the new capital ₹30,00,000.",
-      "src": "inv-my-algos/mya-topup-amount-typed"
-     },
-     {
-      "id": "mya-topup-margin-checking",
-      "label": "Top up, checking margin",
-      "why": "Continue starts the check: Checking margin… and Continue off.",
-      "src": "inv-my-algos/mya-topup-margin-checking"
-     },
-     {
-      "id": "mya-topup-margin-ok",
-      "label": "Top up, margin passes",
-      "why": "Check passed: the required/available/shortfall table (Holdings, Non-cash collateral margin, Cash margin), Fetched from your broker just now, Continue on.",
-      "src": "inv-my-algos/mya-topup-margin-ok"
-     },
-     {
-      "id": "mya-topup-margin-cover",
-      "label": "Top up, cash covers a shortfall",
-      "why": "Green note: Cash margin is covering a shortfall of ₹1,00,000, and the row says covered by cash.",
-      "src": "inv-my-algos/mya-topup-margin-cover"
-     },
-     {
-      "id": "mya-topup-margin-buffer",
-      "label": "Top up, within the buffer",
-      "why": "A tiny shortfall inside the buffer: Within 0.5% buffer on the row and a green note A shortfall of up to 0.5% of the required amount is acceptable.",
-      "src": "inv-my-algos/mya-topup-margin-buffer"
-     },
-     {
-      "id": "mya-topup-margin-blocked",
-      "label": "Top up, margin short",
-      "why": "Shortfalls: red box To top up ₹5,00,000, add it to your broker account as: with Add cash (Required), Add non-cash collateral (Required) and Add holdings, Go to broker. Continue is off.",
-      "src": "inv-my-algos/mya-topup-margin-blocked"
-     },
-     {
-      "id": "mya-topup-margin-unavailable",
-      "label": "Top up, margin check unavailable",
-      "why": "The check call fails: Unable to fetch margin., Not available in the status line, Refresh margin.",
-      "src": "inv-my-algos/mya-topup-margin-unavailable"
-     },
-     {
-      "id": "mya-topup-margin-nodeployed",
-      "label": "Top up, deployed amount unavailable",
-      "why": "RMS has no current deployed amount: Unable to fetch your current deployed amount.",
-      "src": "inv-my-algos/mya-topup-margin-nodeployed"
-     },
-     {
-      "id": "mya-topup-confirm",
-      "label": "Top up, confirm step",
-      "why": "Confirm top-up: Algo, Current capital, Top-up, New capital and Applies from (25 Nov 2026), the 'after 11:00 AM' sentence with the change-until time, Back and Confirm top-up.",
-      "src": "inv-my-algos/mya-topup-confirm"
-     },
-     {
-      "id": "mya-topup-submitting",
-      "label": "Top up, confirming",
-      "why": "While placing: the button reads Confirming… and Back is off.",
-      "src": "inv-my-algos/mya-topup-submitting"
-     },
-     {
-      "id": "mya-topup-done-placed",
-      "label": "Top up placed",
-      "why": "Tick, Top up placed, You topped up after 11:00 AM, so the new capital applies from 25 Nov 2026. You can change or cancel it until 11:00 AM on 25 Nov., a summary box, the ensure note, Close and View in My Algos.",
-      "src": "inv-my-algos/mya-topup-done-placed"
-     },
-     {
-      "id": "mya-topup-pending-after",
-      "label": "View in My Algos after placing",
-      "why": "View in My Algos closes Manage and shows the Pending requests tab with the new top up (Placed, Change and Cancel request).",
-      "src": "inv-my-algos/mya-topup-pending-after"
-     },
-     {
-      "id": "mya-topup-error-open-request",
-      "label": "Top up refused: one already open",
-      "why": "A 409 open_request message shows in red above the buttons on the Confirm step.",
-      "src": "inv-my-algos/mya-topup-error-open-request"
-     },
-     {
-      "id": "mya-topup-error-margin-changed",
-      "label": "Top up: margin changed at the last second",
-      "why": "409 margin_check_failed: back on the margin step with an amber note, Your margin changed since the last check. Please review it and try again., and the new (short) result.",
-      "src": "inv-my-algos/mya-topup-error-margin-changed"
-     },
-     {
-      "id": "mya-topup-error-server",
-      "label": "Top up fails with a server error",
-      "why": "A 500 on placing: the fallback message Request to /algos/qye_plus/topup failed (500) shows on the Confirm step.",
-      "src": "inv-my-algos/mya-topup-error-server"
-     },
-     {
-      "id": "mya-topup-edit-amount",
-      "label": "Change top up, amount step",
-      "why": "Editing a placed top up: sheet title Change top up, heading Change your top up, an amber note with the amount and cut-off, the amount pre-filled, Continue, and a red Cancel this top up link.",
-      "src": "inv-my-algos/mya-topup-edit-amount"
-     },
-     {
-      "id": "mya-topup-edit-from-pending",
-      "label": "Change from the Pending tab (staff)",
-      "why": "Change on a pending top up opens Manage straight on the Change top up screen.",
-      "src": "inv-my-algos/mya-topup-edit-from-pending"
-     },
-     {
-      "id": "mya-topup-edit-cancel-confirm",
-      "label": "Cancel this top up: confirm",
-      "why": "A red box asks Cancel this top up? with Keep it and Yes, cancel.",
-      "src": "inv-my-algos/mya-topup-edit-cancel-confirm"
-     },
-     {
-      "id": "mya-topup-edit-cancelled",
-      "label": "Top up cancelled",
-      "why": "Top up cancelled: Your top up has been cancelled. Nothing changes in your account. with Close and View in My Algos.",
-      "src": "inv-my-algos/mya-topup-edit-cancelled"
-     },
-     {
-      "id": "mya-topup-edit-cancel-error",
-      "label": "Cancel top up refused",
-      "why": "The backend refuses the cancel (409): the red box closes and the message shows under the buttons.",
-      "src": "inv-my-algos/mya-topup-edit-cancel-error"
-     },
-     {
-      "id": "mya-topup-edit-confirm",
-      "label": "Change top up, confirm step",
-      "why": "Editing flow's last step reads Confirm changes with a Save changes button.",
-      "src": "inv-my-algos/mya-topup-edit-confirm"
-     },
-     {
-      "id": "mya-topup-edit-saved",
-      "label": "Top up updated",
-      "why": "Saved: title Top up updated, summary and cut-off.",
-      "src": "inv-my-algos/mya-topup-edit-saved"
      }
     ]
    }
