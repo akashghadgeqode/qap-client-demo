@@ -8,6 +8,8 @@ import { EVERY, GUIDED, JOURNEYS, journeyById } from "../journeys";
 import { happyChoice, variantOf, type Choice, type Journey, type Lever, type Step } from "../journeys/types";
 
 type Mode = "story" | "sandbox";
+/** Sandbox is hidden for now (Akash, 17 Dec): the tab and the hints are off; the code stays. */
+const SHOW_SANDBOX = false;
 type View = { j: string; s: string; m: Mode; c: Choice };
 
 // The guide's own state lives in its address (#j=…&s=…&m=…&c=…), so any screen can be shared as a link.
@@ -138,10 +140,10 @@ function App() {
           <div className="brand-sub">Platform guide</div>
         </header>
 
-        <div className="modes" role="tablist" aria-label="Mode">
+        {SHOW_SANDBOX && <div className="modes" role="tablist" aria-label="Mode">
           <button role="tab" aria-selected={v.m === "story"} className={v.m === "story" ? "on" : ""} onClick={() => go({ m: "story" })}>Guided story</button>
           <button role="tab" aria-selected={v.m === "sandbox"} className={v.m === "sandbox" ? "on" : ""} onClick={() => go({ m: "sandbox" })}>Sandbox</button>
-        </div>
+        </div>}
 
         {/* "Every screen" shows in Guided story (Sandbox lists only journeys with tasks; a direct link still opens it). */}
         {(v.m === "story" || journey.catalog ? ([["Journeys", GUIDED], ["Every screen", EVERY]] as const) : ([["Journeys", GUIDED]] as const)).map(([head, list]) => (
@@ -239,7 +241,7 @@ function App() {
           <div className="bar" ref={barRef}>
             <span className="dots"><i /><i /><i /></span>
             <span className="addr">qodealgo.qodeinvest.com{route}</span>
-            {v.m === "story" && <span className="viewonly" title="Use Next and Back on the left; switch to Sandbox to click around yourself">View only · use Sandbox to click around</span>}
+            {SHOW_SANDBOX && v.m === "story" && <span className="viewonly" title="Use Next and Back on the left; switch to Sandbox to click around yourself">View only · use Sandbox to click around</span>}
             <button className="link" onClick={() => setReloads((n) => n + 1)} title="Start this screen again">Restart</button>
           </div>
           <div className="viewport" style={{ height: SCREEN_H * scale }}>
