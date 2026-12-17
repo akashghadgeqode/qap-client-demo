@@ -119,7 +119,7 @@ const ec410 = eveningCheck(SNAP_SHORT);
 const disapproved = request({ status: "disapproved", check_value: CHECK_VALUE, cash_to_add: ec410.cash_to_add, evening_check: ec410, checked_at: at(DAY, "16:10"), last_recheck_at: at(DAY, "16:10"), cancellable_until: null });
 
 /** One state on My Algos. `open`: an open top-up shows on the algo row (pending_request). */
-function state({ title, now, steps, lists = {}, api = {}, after = null, manage = {}, pfData = {}, open = null, check = BAL.ok, checkOpts = {}, route = "/my-algos" }, appBase, myAlgosBase) {
+function state({ title, now, steps, lists = {}, api = {}, after = null, afterOpen = undefined, manage = {}, pfData = {}, open = null, check = BAL.ok, checkOpts = {}, route = "/my-algos" }, appBase, myAlgosBase) {
   const sub = (myAlgosBase["GET /algos/subscriptions"] ?? [])[0] ?? { id: ALGO, name: "Qode Yield Enhancer+", status: "active" };
   const profile = myAlgosBase["GET /profile/me"] ?? appBase["GET /profile/me"];
   const pending = open ? { id: open.id, type: open.type, status: open.status } : null;
@@ -143,7 +143,14 @@ function state({ title, now, steps, lists = {}, api = {}, after = null, manage =
       "POST /requests/demo-topup/cancel": request({ status: "cancelled", cancelled_by: "investor", cancellable_until: null }),
       ...lists, ...api,
     },
-    apiAfterWrite: after, steps, expectText: [],
+    // After a write that changes the open request (e.g. Refresh approves it), the algo row's badge follows it, as the backend's
+    // open_request does (an approved EOD top-up stays open until it goes live).
+    apiAfterWrite: after && afterOpen !== undefined ? (() => {
+      const b = afterOpen ? { id: afterOpen.id, type: afterOpen.type, status: afterOpen.status } : null;
+      return { ...after, "GET /profile/me": { ...profile, subscribed_algos: [{ id: ALGO, name: sub.name, status: "active", pending_request: b }] },
+        "GET /algos/subscriptions": [{ ...sub, pending_request: b }],
+        [`GET /algos/${ALGO}/manage`]: { ...mv, open_request: afterOpen, actions: ["topup", "reduce", "unsubscribe"], account_value: RMS, current_value: CURRENT, day_pnl: PNL_AM, ...manage } };
+    })() : after, steps, expectText: [],
   };
 }
 
@@ -206,7 +213,7 @@ const KEYS = {
     const done = { ...disapproved, status: "approved", cash_to_add: 0, recheck: rc, last_recheck_at: at(DAY, "17:05"), approved_at: at(DAY, "17:05") };
     return { title: "Refresh: shortfall met", now: at(DAY, "17:05"), steps: [W(600), { do: "click", text: "Refresh", within: "alert" }, W(700)], open: disapproved,
       lists: { "GET /requests?status=pending": [disapproved] }, api: { "POST /requests/demo-topup/recheck": { request: done, recheck: rc } },
-      after: { "GET /requests?status=pending": [], "GET /requests?status=approved": [done] } };
+      after: { "GET /requests?status=pending": [], "GET /requests?status=approved": [done] }, afterOpen: done };
   })(),
   "still-short": (() => {
     const rc = recheck(SNAP_PART, at(DAY, "17:05"));
