@@ -210,13 +210,14 @@ const T0 = IST(DAY, "11:00");
 const declined = () => request(4, "rejected", { rejected_at: IST(DAY, "16:10"), checked_at: IST(DAY, "16:10"), reject_reason: BELOW_ALERT_CASH });
 /** Place again from the declined banner at 4:50 PM. The page is opened afresh (new snapshot); the check, made after 2:00 PM, carries the
  *  next trading day's schedule (eng.schedule(now)), while the request placed keeps the declined one's dates (place: `old` dates). */
-function replace(b, m, status, extra, expectText) {
+function replace(b, m, status, extra, expectText, upto = "placed") {
   const now = IST(DAY, "16:50"), ck = { ...clone(S()[4].check), schedule: NEXT_DAY_SCHEDULE };
   const placed = request(4, status, { ...extra, replaces: REQ_ID }, { id: "demo-withdrawal-2", check: ck, dates: S()[4].check.schedule, placedAt: now });
   return state("Place again after a decline: " + status, { route: "/my-algos", now,
     api: { ...myAlgosApi(b, m, { now, reqs: [declined()] }), ...pageApi(4, { takenAt: now, check: ck, place: placed }) },
     steps: [{ do: "wait", ms: 1000 }, { do: "click", text: "Place again" }, { do: "wait", ms: 2400 },
-      { do: "clickSel", sel: "[role=checkbox].ack" }, { do: "click", text: "Place request" }, { do: "wait", ms: 900 }], expectText });
+      ...(upto === "open" ? [] : [{ do: "clickSel", sel: "[role=checkbox].ack" }]),
+      ...(upto === "placed" ? [{ do: "click", text: "Place request" }, { do: "wait", ms: 900 }] : [])], expectText });
 }
 
 const OTHER = {
@@ -266,6 +267,9 @@ const OTHER = {
     steps: tab("Pending requests"), expectText: ["Being checked", "Being checked by our team"] }); },
 
   // 9. Declined -> place again by 5:30 PM. Checked at once when placed (withdrawal_requests.place).
+  // The screens on the way: the page opened from the banner (balances checked again), then the agreement ticked.
+  "replace-open": (b, m) => replace(b, m, "approved", {}, ["Reduce Allocation"], "open"),
+  "replace-ticked": (b, m) => replace(b, m, "approved", {}, ["Reduce Allocation"], "ticked"),
   "replace-confirmed": (b, m) => replace(b, m, "approved", { approved_at: IST(DAY, "16:50"), checked_at: IST(DAY, "16:50"), check_value: 20 * CR, withdrawn_capital: 5 * CR }, ["Withdrawal confirmed"]),
   "replace-declined": (b, m) => replace(b, m, "rejected", { rejected_at: IST(DAY, "16:50"), checked_at: IST(DAY, "16:50"), reject_reason: BELOW_ALERT_CASH }, ["Withdrawal declined", "Below the Alert level after the withdrawal: cash"]),
   "replace-too-late": (b, m) => { const now = IST(DAY, "18:00"); return state("Closed requests: declined, too late to place again", { route: "/my-algos", now,

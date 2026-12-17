@@ -169,8 +169,11 @@ const KEYS = {
     expect: ["Allocation reduced", "Revised account value: " + inr(optimalValue(C.stop))] },
   "shut": { now: ist(17, "17:40"), cs: banner("shut", { cash: C.stopLow, level: "STOP", at: ist(17, "15:29") }), notes: [N.shut(), N.stopped(), N.warning(amountToIdeal(C.warn))],
     expect: ["Trading halted until the next fee billing date, 31 Dec 2026", "2:00 PM on 31 Dec 2026"] },
-  "team-decides": { now: ist(17, "18:10"), cs: banner("stopped", { cash: C.stop, level: "NO_DATA", at: ist(17, "15:29") }), notes: [N.stopped(), N.warning(amountToIdeal(C.warn))],
-    expect: ["Algo stopped: Margin too low"] },
+  // 5:30 PM job could not read the broker balances: the account stays stopped, banner unchanged (the tick ran last at 3:29 PM, RMS still says STOP,
+  // so the dot is red). With no readable balances there is no "reduce to" figure, so the banner gives the generic wording. The team decides by hand
+  // from 6:00 PM. The Restart window has closed (5:30 PM).
+  "team-decides": { now: ist(17, "18:10"), cs: { ...banner("stopped", { cash: C.stop, at: ist(17, "15:29") }), reduce_to: null }, notes: [N.stopped(), N.warning(amountToIdeal(C.warn))],
+    expect: ["Algo stopped: Margin too low", "the allocation will be automatically reduced to the maximum value supported by your current balances"] },
   "shut-restart": { now: ist(22, "11:00"), cs: banner("shut", { cash: C.stopLow, level: "STOP", at: ist(17, "15:29") }), notes: [N.shut(), N.stopped()],
     restart: { state: "shut", deadline: ist(31, "14:00"), check: restartCheck(5 * CR, C.shutFunded, "2026-12-23", NC, H, ist(22, "11:00")), goLive: "2026-12-23" },
     steps: [{ do: "click", text: "Restart", within: "alert" }, { do: "wait", ms: 800 }, { do: "type", label: "Account value", value: "50000000" }, { do: "click", text: "Review margin requirement", within: "dialog" }, { do: "wait", ms: 1000 }],

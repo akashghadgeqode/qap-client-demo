@@ -67,7 +67,7 @@ export const topup: Journey = {
     { id: "outcome", title: "Outcome", why: "The day ends one of two ways: the new account value goes live, or the algo carries on with the old one.", ask: "In the end…",
       later: "Happens after 5:30 PM or on the next trading day",
       variants: [
-        v("live", "It goes live next trading day", "On Fri 18 Dec your account value is ₹59,40,000 (yesterday's value with the ₹10,00,000 added). You can place a new top-up.", "tu/live"),
+        v("live", "It goes live next trading day", "On Fri 18 Dec the algo runs on the new account value. The app shows no message: the value simply changes to ₹59,40,000 in My Algos and the portfolio (yesterday's value with the ₹10,00,000 added). You can place a new top-up.", "tu/live"),
         v("cancelled", "Cancelled at 5:30 PM", "The shortfall was not met by 5:30 PM. A grey banner says the algo carries on at ₹49,40,000. You can place a new top-up.", "tu/rejected-530"),
         v("notProcessed", "It could not be processed", "There was no decision on it by 5:30 PM. A grey banner says so. You can place a new top-up.", "tu/not-processed"),
       ] },

@@ -23,13 +23,6 @@ export const myAlgos: Journey = {
         v("rupees", "In rupees", "The same figures in rupees.", "inv-my-algos/mya-pnl-rupees"),
         v("chart", "As a chart", "A chart instead of a table.", "inv-my-algos/mya-pnl-chart"),
       ] },
-    { id: "margin", title: "Margin health", why: "If your broker margin falls, Qode warns you before the algo has to stop.", later: "Needs an account whose margin has fallen", ask: "Your margin is…",
-      variants: [
-        v("ok", "Fine", "No banner.", "inv-my-algos/mya-subscribed-live"),
-        v("alert", "Getting low", "An amber alert asks you to add margin.", "inv-my-algos/mya-margin-alert"),
-        v("warning", "Low", "A red warning: add margin soon.", "inv-my-algos/mya-margin-warning"),
-        v("stopped", "Too low: algo stopped", "The algo was stopped for low margin.", "inv-my-algos/mya-margin-stopped"),
-      ] },
     { id: "pending", title: "Open requests", why: "Top-ups and exits you asked for wait here until they apply.", doneWhen: { text: ["No pending requests"], route: "/my-algos" }, ask: "You have…",
       variants: [
         v("none", "Nothing pending", "The Pending tab is empty.", "inv-my-algos/mya-pending-tab-empty"),

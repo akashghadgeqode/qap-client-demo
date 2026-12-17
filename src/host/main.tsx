@@ -93,7 +93,8 @@ function App() {
       if (d.route) { setRoute(d.route); setVisited((x) => (x.includes(d.route) ? x : [...x, d.route])); }
       if (d.reached) setReached((x) => (x.includes(d.reached) ? x : [...x, d.reached]));
       if (d.call) setCalls((x) => [...x, { key: d.call, status: d.status }]);
-      if (d.phase) setPhase(d.phase);
+      if (d.phase) { setPhase(d.phase); if (d.phase === "ready" && document.activeElement?.tagName === "IFRAME") (document.activeElement as HTMLElement).blur(); } // the screen grabs focus on load: give it back so the shortcut keys work
+      if (d.key) keysRef.current({ key: d.key, altKey: false, ctrlKey: false, metaKey: false, shiftKey: false, target: document.body, preventDefault() {} } as unknown as KeyboardEvent); // keys pressed inside the screen
     };
     window.addEventListener("message", on);
     return () => window.removeEventListener("message", on);
@@ -102,10 +103,32 @@ function App() {
   const go = (patch: Partial<View>) => setV((x) => ({ ...x, ...patch }));
   // Sandbox lists only journeys with something to do (a checklist); e.g. Getting started has none.
   useEffect(() => { if (v.m === "sandbox" && !journey.catalog && !hasTasks(journey)) { const j = GUIDED.find(hasTasks)!; go({ j: j.id, s: j.steps[0].id, c: happyChoice(j) }); } }, [v.m, journey.id]); // eslint-disable-line
-  const openJourney = (j: Journey) => go({ j: j.id, s: j.steps[0].id, c: happyChoice(j) });
+  const openJourney = (j: Journey) => { document.querySelector(".side")?.scrollTo({ top: 0 }); go({ j: j.id, s: j.steps[0].id, c: happyChoice(j) }); };
   const pick = (key: string, id: string) => go({ c: { ...v.c, [key]: id } });
   const resetAll = () => go({ c: happyChoice(journey) });
   const stepLocked = (i: number) => v.m === "story" && !!stopLabel && i > stepIdx;
+
+  // Keyboard (Guided story): left / right = previous / next step; up / down = previous / next outcome of this step.
+  const keysRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  keysRef.current = (e) => {
+    if (v.m !== "story" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const el = e.target as HTMLElement | null;
+    const typing = !!el && (el.isContentEditable || /^(TEXTAREA|SELECT)$/.test(el.tagName) || (el.tagName === "INPUT" && (el as HTMLInputElement).type !== "radio"));
+    if (typing) return;
+    if (e.key === "Backspace") { e.preventDefault(); resetAll(); return; } // back to the usual outcome everywhere
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      const i = stepIdx + (e.key === "ArrowRight" ? 1 : -1);
+      if (i < 0 || i >= journey.steps.length || (i > stepIdx && stopLabel)) return;
+      e.preventDefault(); go({ s: journey.steps[i].id });
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const opts = step.variants && step.variants.length > 1 ? { key: step.id, list: step.variants, cur: variant?.id } : shown[0] ? { key: shown[0].id, list: shown[0].options, cur: optionOf(shown[0], v.c).id } : null;
+      if (!opts) return;
+      const i = opts.list.findIndex((o) => o.id === opts.cur) + (e.key === "ArrowDown" ? 1 : -1);
+      if (i < 0 || i >= opts.list.length) return;
+      e.preventDefault(); pick(opts.key, opts.list[i].id);
+    }
+  };
+  useEffect(() => { const f = (e: KeyboardEvent) => keysRef.current(e); window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, []);
 
   // Sandbox checklist: a step is done once its rule is met; a failed call on the way shows it as an error.
   const taskStatus = (s: Step): "done" | "error" | "todo" => {
@@ -145,15 +168,34 @@ function App() {
           <button role="tab" aria-selected={v.m === "sandbox"} className={v.m === "sandbox" ? "on" : ""} onClick={() => go({ m: "sandbox" })}>Sandbox</button>
         </div>}
 
+        {/* The backend choices sit at the top so they are always in reach (no scrolling down to change an outcome). */}
+        {v.m === "story" && (shown.length > 0 || (step.variants && step.variants.length > 1)) && (
+          <section className="block">
+            <h3 className="whatif-head"><span>What if the backend…</span><button className="reset" onClick={resetAll}>Reset to usual</button></h3>
+            {step.variants && step.variants.length > 1 && (
+              <fieldset className="lever">
+                <legend>{step.ask ?? "The backend answers…"}</legend>
+                {radio(step.id, variant!.id, step.variants, step.variants[0].id)}
+              </fieldset>
+            )}
+            {shown.map((l) => (
+              <fieldset key={l.id} className="lever">
+                <legend>{l.label}</legend>
+                {radio(l.id, optionOf(l, v.c).id, l.options, l.happy)}
+              </fieldset>
+            ))}
+          </section>
+        )}
+
         {/* "Every screen" shows in Guided story (Sandbox lists only journeys with tasks; a direct link still opens it). */}
-        {(v.m === "story" || journey.catalog ? ([["Journeys", GUIDED], ["Every screen", EVERY]] as const) : ([["Journeys", GUIDED]] as const)).map(([head, list]) => (
+        {(v.m === "story" || journey.catalog ? (journey.catalog ? ([["Every screen", EVERY], ["Journeys", GUIDED]] as const) : ([["Journeys", GUIDED], ["Every screen", EVERY]] as const)) : ([["Journeys", GUIDED]] as const)).map(([head, list]) => (
         <section className="block" key={head}>
           <h3>{head}</h3>
           {head === "Every screen" && <p className="muted" style={{ margin: "-4px 0 8px" }}>Every state of each part of the app, grouped as in the app. Notes are the team's technical notes.</p>}
           {<ul className="journeys">
-            {list.filter((j) => v.m === "story" || j.catalog || hasTasks(j)).map((j) => (
+            {list.map((j, n) => [j, n] as const).filter(([j]) => v.m === "story" || j.catalog || hasTasks(j)).sort((a, b) => (b[0].id === journey.id ? 1 : 0) - (a[0].id === journey.id ? 1 : 0)).map(([j, n]) => (
               <li key={j.id}>
-                <button className={"jrn" + (j.id === journey.id ? " on" : "")} onClick={() => openJourney(j)}>{j.title}</button>
+                <button className={"jrn" + (j.id === journey.id ? " on" : "")} onClick={() => openJourney(j)}>{head === "Journeys" && <span className="jnum">{n + 1}</span>}{j.title}</button>
                 {j.id === journey.id && tasks.length > 0 && (
                   <div className="tasks">
                     <p className="tasks-head">Your tasks <span>{doneCount} of {tasks.length} done</span></p>
@@ -207,24 +249,7 @@ function App() {
           )}
         </section>
 
-        {v.m === "story" && (shown.length > 0 || (step.variants && step.variants.length > 1)) && (
-          <section className="block">
-            <h3>What if the backend…</h3>
-            {step.variants && step.variants.length > 1 && (
-              <fieldset className="lever">
-                <legend>{step.ask ?? "The backend answers…"}</legend>
-                {radio(step.id, variant!.id, step.variants, step.variants[0].id)}
-              </fieldset>
-            )}
-            {shown.map((l) => (
-              <fieldset key={l.id} className="lever">
-                <legend>{l.label}</legend>
-                {radio(l.id, optionOf(l, v.c).id, l.options, l.happy)}
-              </fieldset>
-            ))}
-            <button className="link" onClick={resetAll}>Reset to the usual path</button>
-          </section>
-        )}
+        {v.m === "story" && <p className="muted keys">Keys: ← → steps · ↑ ↓ outcomes · Backspace usual</p>}
 
         {v.m === "story" && stopLabel && <p className="stop">This path ends here: “{stopLabel}”. Switch it back to the usual answer to carry on.</p>}
         {v.m === "story" && (

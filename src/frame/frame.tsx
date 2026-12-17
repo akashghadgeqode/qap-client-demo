@@ -188,7 +188,12 @@ async function play() {
         const t = (document.activeElement && document.activeElement !== document.documentElement ? document.activeElement : document.body) as HTMLElement;
         const init = { key: s.key, code: s.key, bubbles: true, cancelable: true };
         t.dispatchEvent(new KeyboardEvent("keydown", init)); t.dispatchEvent(new KeyboardEvent("keyup", init));
-      } else if (s.do === "wait") await sleep(s.ms ?? 300);
+      } else if (s.do === "wait") {
+        // A wait ends as soon as the page has been quiet for a moment (never later than before, and at most 1.5 s):
+        // the clicks already wait for their buttons, and the expected-words wait below catches slow answers.
+        const ms = s.ms ?? 300;
+        await settle(Math.min(ms, 250), Math.min(ms, 1500));
+      }
       else if (s.do === "freeze") {
         // Hold a brief state ("Confirming…"): from here on the app's timers of 300 ms or more never fire.
         (window as any).setTimeout = (fn: any, ms?: number, ...rest: any[]) => ((ms ?? 0) >= 300 ? 0 : nativeSetTimeout(fn, ms, ...rest));
@@ -213,4 +218,11 @@ async function play() {
   while (gone().length && performance.now() < until) await sleep(50);
   post({ phase: "ready", failed, missingText: gone(), missing: (window as any).__demoMissing ?? [] });
 }
+// The screen takes keyboard focus when it loads, so hand the host's shortcut keys (arrows, Backspace) up to it, unless the visitor is typing.
+window.addEventListener("keydown", (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !/^(Arrow(Up|Down|Left|Right)|Backspace)$/.test(e.key)) return;
+  const el = e.target as HTMLElement | null;
+  if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+  post({ key: e.key });
+}, true);
 void play();

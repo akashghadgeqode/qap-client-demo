@@ -65,7 +65,7 @@ export const margin: Journey = {
       variants: [
         v("reduced", "Balances support ₹4.5 Cr or more", "\"Allocation reduced\" to ₹9.5 Cr. Trading resumes from the next trading session.", "mm/reduced"),
         v("shut", "Balances below ₹4.5 Cr", "Trading is halted until the fee date, 31 Dec 2026. Restart by 2:00 PM that day.", "mm/shut", true),
-        v("team", "Balances can't be read", "The Qode team decides by hand.", "mm/team-decides", true),
+        v("team", "Balances can't be read", "The 5:30 PM job can't read your broker balances, so it does nothing and the Qode team decides by hand from 6:00 PM. The banner stays as it was, with a red dot. It shows no ₹ figure for the automatic reduction, because none could be worked out, and the Restart window has closed.", "mm/team-decides", true),
       ] },
     { id: "shut", title: "Halted: restart or be unsubscribed", why: "While halted, you can restart until 2:00 PM on the last restart day. After the quarter's close, you are unsubscribed.", ask: "While halted…",
       later: "Only when trading has been halted",

@@ -22,6 +22,8 @@ const SKIP_GROUPS = new Set(["Margin playground"]);
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const APP_BASE = JSON.parse(fs.readFileSync(path.join(__dirname, "../src/data/app-base.json"), "utf8"));
 const MYALGOS = JSON.parse(fs.readFileSync(path.join(STATES, "inv-my-algos.json"), "utf8")).defaults?.api ?? {};
+// Screens left out because no client can get there (Akash): terms without a session.
+const HIDE = new Set([...["inv-portfolio/pos-unsupported", "inv-portfolio/pos-xts-all", "inv-portfolio/pos-xts-no-ltp", "inv-portfolio/pos-xts-plain"],...["inv-market/mkt-mock-margin-alert", "inv-market/mkt-mock-margin-warning", "inv-market/mkt-mock-margin-stopped", "inv-market/mkt-mock-margin-all", "inv-market/mkt-mock-margin-reduce-noop"],...["inv-market/shell-phone-prompt", "inv-market/shell-phone-prompt-invalid", "inv-market/shell-phone-prompt-email", "inv-market/shell-phone-prompt-later"],"inv-auth/terms-visitor", ...["subscribed", "locked", "no-broker"].map((k) => "inv-market/det-deploy-link-" + k), ...["alert", "warning", "stopped", "alert-one-segment", "alert-no-levels", "reduce"].map((k) => "inv-market/gs-margin-" + k)]); // old margin banners (30 Nov), replaced by the Margin monitor area
 const out = [], skipped = { unreachable: 0, phone: 0 };
 for (const [area, title] of AREAS) {
   if (area === "withdrawal") { out.push(withdrawCatalog(title)); continue; }
@@ -32,6 +34,7 @@ for (const [area, title] of AREAS) {
   for (const s of file.states) {
     if (s.reachable === false) { skipped.unreachable++; continue; }
     if (s.viewport === "phone") { skipped.phone++; continue; }
+    if (HIDE.has(`${area}/${s.id}`)) continue; // screens a client cannot reach
     const g = s.group || "Screens";
     if (SKIP_GROUPS.has(g)) { skipped.internal = (skipped.internal ?? 0) + 1; continue; }
     if (!groups.has(g)) groups.set(g, []);

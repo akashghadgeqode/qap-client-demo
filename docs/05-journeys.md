@@ -24,7 +24,7 @@ day) · 6 Cancel until 2:00 PM (cancelled / locked) · 7 *4:10 PM check* (approv
 unreadable → Qode team) · 8 Fix + Refresh or 15-min rechecks (met, green banner / still short) · 9 *Outcome* (live next trading day /
 cancelled at 5:30 PM / could not be processed).
 
-**Reduce allocation / Withdraw (10)**: 1 Start (Manage → Withdraw, or margin banner → Reduce Allocation) · 2 Balances (fetching /
+**Reduce allocation / Withdraw (12; step 9 was split into banner → check again and tick → placed again)**: 1 Start (Manage → Withdraw, or margin banner → Reduce Allocation) · 2 Balances (fetching /
 can't fetch) · 3 Choose how (cash or holdings / new account value) · 4 Amount (within spare cash → no request / below ₹4.5 Cr /
 too low for ideal mix) · 5 Check + tick (holdings changed / prices expired) · 6 Place (another request open / fails) · 7 Change or
 cancel until 2:00 PM · 8 *4:10 PM check* (confirmed / released / declined with reason / Qode team) · 9 Declined → place again by

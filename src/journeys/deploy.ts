@@ -45,7 +45,7 @@ export const deploy: Journey = {
         v("short", "Margin is short", "Add funds or pledge holdings, then check again.", "inv-market/dep-configure-blocked", true),
         v("unavailable", "Margin not available", "The figures aren't available right now.", "inv-market/dep-configure-unavailable", true),
         v("failed", "The check failed", "The check could not run; try again.", "inv-market/dep-configure-call-failed", true),
-        v("belowMin", "Below the minimum", "The backend says the amount is under the minimum.", "inv-market/dep-configure-below-min", true),
+        v("belowMin", "Below the minimum", "The backend says the amount is under the minimum. You are sent back to the amount step, which shows the minimum (₹10 Cr) and keeps Continue off.", "inv-market/dep-configure-below-min", true),
       ] },
     { id: "confirm", title: "Confirm", why: "A last look at what will happen before going live.", ask: "When you confirm…",
       doneWhen: { route: "/algos/", text: ["Confirm deployment", "Confirm and deploy"] },

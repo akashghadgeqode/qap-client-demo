@@ -1,5 +1,11 @@
 # Checkpoint log (newest first)
 
+## 2026-12-17 (later) — polish after Akash's testing
+- Reduce is now 12 steps (replace split in three); Margin step 8 "Balances can't be read" fixed (red dot, no ₹ reduce-to figure); Top up "live" shows My Algos; below-min Deploy shows the typed value; old Margin health step and no-broker top bar fixed.
+- Host: keyboard shortcuts (arrows = steps/outcomes, Backspace = usual; also work when the screen has focus), numbered journeys, selected journey on top, What-if on top with Reset button, sticky Back/Next, Every screen above Journeys when browsing the catalogue. Frame waits end when the page is quiet (faster).
+- Every screen: removed screens no client can reach or the backend never produces: Terms signed-out, old gs-margin banners, ?deploy=1 links, Phone prompt step, Marketplace Margin alerts (mock), XTS/unsupported Positions. The list lives in HIDE in tools/gen-catalog.cjs. Signup typed-email screens now show the full name.
+- Open: "Broker login expiring, no date" (impossible with the real backend), My Algos margin groups, Orders/Account XTS screens: awaiting Akash. Checked ok: all-inv-auth, all-inv-market, all-inv-portfolio; other areas not re-run. Sandbox click-throughs still not done.
+
 ## 2026-12-17 (final, second account) — all journeys + 3 catalogue areas pass
 - Verified on a fresh build (no PROBLEMS in pull-states): check.cjs all ok for signup, login, gettingStarted, broker, deploy, myAlgos, topup, withdraw, margin, unsubscribe, all-inv-topup-eod, all-inv-margin, all-withdrawal. Screenshots of Top up, Reduce, Margin reviewed by agents; two defects fixed (Reduce My Algos ₹20 Cr, Margin 'resumed' bell). Deploy fixed via label rename in pull-states.
 - NOT done: sandbox click-throughs of Top up/Reduce/Margin; regenerate dist/ + src/data/states.json; other 7 catalogue areas not re-checked; nothing committed.

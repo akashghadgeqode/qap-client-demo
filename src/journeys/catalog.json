@@ -349,15 +349,9 @@
    {
     "id": "terms",
     "title": "Terms",
-    "why": "3 screens in this group. Pick one below.",
+    "why": "2 screens in this group. Pick one below.",
     "ask": "Show the screen where…",
     "variants": [
-     {
-      "id": "terms-visitor",
-      "label": "Terms, signed-out visitor",
-      "why": "/legal/terms-and-conditions without a session: Back, the heading and company line, every clause, and at the foot 'Already decided? Back to login'.",
-      "src": "inv-auth/terms-visitor"
-     },
      {
       "id": "terms-signed-in",
       "label": "Terms, signed in",
@@ -476,7 +470,7 @@
    {
     "id": "getting-started-alerts",
     "title": "Getting started & alerts",
-    "why": "10 screens in this group. Pick one below.",
+    "why": "4 screens in this group. Pick one below.",
     "ask": "Show the screen where…",
     "variants": [
      {
@@ -502,49 +496,13 @@
       "label": "Getting started, step 5 (algo goes live)",
       "why": "Step 5 of 5: 'Your algo goes live' with a green pill 'Starts Wed, 25 Nov 2026'.",
       "src": "inv-market/gs-step5"
-     },
-     {
-      "id": "gs-margin-alert",
-      "label": "Margin alert (amber)",
-      "why": "A held algo's margin is running low: amber banner with a shortfall table, one bullet per segment, Go to Arrow and Reduce capital buttons and a Refresh button.",
-      "src": "inv-market/gs-margin-alert"
-     },
-     {
-      "id": "gs-margin-warning",
-      "label": "Margin warning (red)",
-      "why": "Same banner at the warning stage (red): 'Warning! Margin running low – immediate action required'.",
-      "src": "inv-market/gs-margin-warning"
-     },
-     {
-      "id": "gs-margin-stopped",
-      "label": "Margin stopped (red)",
-      "why": "The algo was stopped and its positions closed because of low margin.",
-      "src": "inv-market/gs-margin-stopped"
-     },
-     {
-      "id": "gs-margin-alert-one-segment",
-      "label": "Margin alert, cash only",
-      "why": "Only the cash segment is short: one table row and one bullet.",
-      "src": "inv-market/gs-margin-alert-one-segment"
-     },
-     {
-      "id": "gs-margin-alert-no-levels",
-      "label": "Margin alert, RMS levels not yet sent",
-      "why": "RMS has not sent the levels yet (0): Available, Required and Trading stops below show a dash; the shortfall still shows.",
-      "src": "inv-market/gs-margin-alert-no-levels"
-     },
-     {
-      "id": "gs-margin-reduce",
-      "label": "Reduce capital opens Manage",
-      "why": "Reduce capital on the banner opens the Manage algo popup for the held algo.",
-      "src": "inv-market/gs-margin-reduce"
      }
     ]
    },
    {
     "id": "algo-detail",
     "title": "Algo detail",
-    "why": "24 screens in this group. Pick one below.",
+    "why": "21 screens in this group. Pick one below.",
     "ask": "Show the screen where…",
     "variants": [
      {
@@ -672,24 +630,6 @@
       "label": "Algo page, no broker connected",
       "why": "Deploy Algo greyed out with 'Connect your broker to deploy this algo.' under it; the pill is the red Connect Broker.",
       "src": "inv-market/det-no-broker"
-     },
-     {
-      "id": "det-deploy-link-subscribed",
-      "label": "?deploy=1 while subscribed",
-      "why": "Opening the algo with ?deploy=1 (an old link) while already subscribed: no popup; a red toast says 'You're already subscribed to Qode Yield Enhancer+.' (it disappears after 4 s).",
-      "src": "inv-market/det-deploy-link-subscribed"
-     },
-     {
-      "id": "det-deploy-link-locked",
-      "label": "?deploy=1 while another algo is held",
-      "why": "?deploy=1 while holding the other algo: a red toast with the reason, no popup.",
-      "src": "inv-market/det-deploy-link-locked"
-     },
-     {
-      "id": "det-deploy-link-no-broker",
-      "label": "?deploy=1 without a broker",
-      "why": "?deploy=1 with no broker connected: a red toast 'Connect your broker to deploy this algo.', no popup.",
-      "src": "inv-market/det-deploy-link-no-broker"
      }
     ]
    },
@@ -938,38 +878,6 @@
     ]
    },
    {
-    "id": "phone-prompt",
-    "title": "Phone prompt",
-    "why": "4 screens in this group. Pick one below.",
-    "ask": "Show the screen where…",
-    "variants": [
-     {
-      "id": "shell-phone-prompt",
-      "label": "Verify your phone number",
-      "why": "A popup asks an existing user to verify the phone on file (number pre-filled after +91).",
-      "src": "inv-market/shell-phone-prompt"
-     },
-     {
-      "id": "shell-phone-prompt-invalid",
-      "label": "Phone prompt, short number",
-      "why": "A number that is not 10 digits: a red line 'Enter a 10-digit mobile number'.",
-      "src": "inv-market/shell-phone-prompt-invalid"
-     },
-     {
-      "id": "shell-phone-prompt-email",
-      "label": "Add your email",
-      "why": "A phone-only account: the popup asks for an email instead.",
-      "src": "inv-market/shell-phone-prompt-email"
-     },
-     {
-      "id": "shell-phone-prompt-later",
-      "label": "Phone prompt, remind me later",
-      "why": "Remind me later closes the popup until the page is reloaded.",
-      "src": "inv-market/shell-phone-prompt-later"
-     }
-    ]
-   },
-   {
     "id": "layout-shell",
     "title": "Layout & shell",
     "why": "4 screens in this group. Pick one below.",
@@ -1056,44 +964,6 @@
       "label": "Signup never completed",
       "why": "An account that never finished signing up: a centred spinner for an instant, then the account is deleted, the session cleared and the app lands on /login with the notice 'Your signup was not completed. Please sign up again with your email and phone.'",
       "src": "inv-market/shell-incomplete-signup"
-     }
-    ]
-   },
-   {
-    "id": "margin-alerts-mock",
-    "title": "Margin alerts (mock)",
-    "why": "5 screens in this group. Pick one below.",
-    "ask": "Show the screen where…",
-    "variants": [
-     {
-      "id": "mkt-mock-margin-alert",
-      "label": "Mock margin banner: alert",
-      "why": "Marketplace opened with ?mockMargin=alert: one alert banner above the page with the app's sample numbers (cash and non-cash rows, Refresh, Go to Arrow, Reduce capital, contact line). Nothing is fetched.",
-      "src": "inv-market/mkt-mock-margin-alert"
-     },
-     {
-      "id": "mkt-mock-margin-warning",
-      "label": "Mock margin banner: warning",
-      "why": "Marketplace opened with ?mockMargin=warning: one warning banner above the page with the app's sample numbers (cash and non-cash rows, Refresh, Go to Arrow, Reduce capital, contact line). Nothing is fetched.",
-      "src": "inv-market/mkt-mock-margin-warning"
-     },
-     {
-      "id": "mkt-mock-margin-stopped",
-      "label": "Mock margin banner: stopped",
-      "why": "Marketplace opened with ?mockMargin=stopped: one stopped banner above the page with the app's sample numbers (cash and non-cash rows, Refresh, Go to Arrow, Reduce capital, contact line). Nothing is fetched.",
-      "src": "inv-market/mkt-mock-margin-stopped"
-     },
-     {
-      "id": "mkt-mock-margin-all",
-      "label": "Mock margin banners: all three",
-      "why": "Marketplace opened with ?mockMargin=all: the three banners stacked (alert, warning, stopped) above the page, sample numbers, nothing fetched.",
-      "src": "inv-market/mkt-mock-margin-all"
-     },
-     {
-      "id": "mkt-mock-margin-reduce-noop",
-      "label": "Mock margin banner: Reduce capital does nothing",
-      "why": "In the mock the buttons are no-ops: clicking Reduce capital leaves the banner as it was and opens no Manage popup (the real banner opens it).",
-      "src": "inv-market/mkt-mock-margin-reduce-noop"
      }
     ]
    }
@@ -2759,7 +2629,7 @@
    {
     "id": "positions",
     "title": "Positions",
-    "why": "25 screens in this group. Pick one below.",
+    "why": "21 screens in this group. Pick one below.",
     "ask": "Show the screen where…",
     "variants": [
      {
@@ -2791,18 +2661,6 @@
       "label": "Positions, snapshot fails without a message",
       "why": "When the backend sends no detail text the line carries the generic form with the path and status.",
       "src": "inv-portfolio/pos-error-generic"
-     },
-     {
-      "id": "pos-unsupported",
-      "label": "Positions, broker not supported yet",
-      "why": "The snapshot names a broker the app has no adapter for: red line \"Positions aren't supported yet for this broker (<broker>).\", empty table, and the 'as of' line still shows.",
-      "src": "inv-portfolio/pos-unsupported"
-     },
-     {
-      "id": "pos-xts-all",
-      "label": "Positions, mixed book (XTS), All",
-      "why": "Two open positions (one long, one net short) and two closed today (faded, qty 0). Cards: invested value without a sign, total P&L, total positions; no Day's P&L card because this broker feed has no previous close. Footer '4 rows, end of list'.",
-      "src": "inv-portfolio/pos-xts-all"
      },
      {
       "id": "pos-xts-open",
@@ -2875,18 +2733,6 @@
       "label": "Positions, net short book",
       "why": "Only a net short position: invested value is the signed sum (negative) shown without its sign, and the quantity shows -60.",
       "src": "inv-portfolio/pos-short-book"
-     },
-     {
-      "id": "pos-xts-no-ltp",
-      "label": "Positions, no live price in the feed",
-      "why": "A row without an ltp: LTP shows ₹0.00 and the change -100.00%; its P&L comes from the broker's own figure.",
-      "src": "inv-portfolio/pos-xts-no-ltp"
-     },
-     {
-      "id": "pos-xts-plain",
-      "label": "Positions, plain XTS feed",
-      "why": "The simpler XTS field set (no product): the Product cell is blank, the rest as in the book table.",
-      "src": "inv-portfolio/pos-xts-plain"
      },
      {
       "id": "pos-irage",

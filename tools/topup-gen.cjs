@@ -119,13 +119,13 @@ const ec410 = eveningCheck(SNAP_SHORT);
 const disapproved = request({ status: "disapproved", check_value: CHECK_VALUE, cash_to_add: ec410.cash_to_add, evening_check: ec410, checked_at: at(DAY, "16:10"), last_recheck_at: at(DAY, "16:10"), cancellable_until: null });
 
 /** One state on My Algos. `open`: an open top-up shows on the algo row (pending_request). */
-function state({ title, now, steps, lists = {}, api = {}, after = null, manage = {}, open = null, check = BAL.ok, checkOpts = {}, route = "/my-algos" }, appBase, myAlgosBase) {
+function state({ title, now, steps, lists = {}, api = {}, after = null, manage = {}, pfData = {}, open = null, check = BAL.ok, checkOpts = {}, route = "/my-algos" }, appBase, myAlgosBase) {
   const sub = (myAlgosBase["GET /algos/subscriptions"] ?? [])[0] ?? { id: ALGO, name: "Qode Yield Enhancer+", status: "active" };
   const profile = myAlgosBase["GET /profile/me"] ?? appBase["GET /profile/me"];
   const pending = open ? { id: open.id, type: open.type, status: open.status } : null;
   const mv = { ...(myAlgosBase[`GET /algos/${ALGO}/manage`] ?? appBase[`GET /algos/${ALGO}/manage`]) };
   const pf = JSON.parse(JSON.stringify(myAlgosBase["GET /portfolio/me"] ?? {}));
-  for (const v of Object.values(pf)) if (v?.data) Object.assign(v.data, { amountDeposited: String(RMS), currentExposure: String(CURRENT), totalProfit: String(PNL_AM), return: "0.80" });
+  for (const v of Object.values(pf)) if (v?.data) Object.assign(v.data, { amountDeposited: String(RMS), currentExposure: String(CURRENT), totalProfit: String(PNL_AM), return: "0.80", ...pfData });
   return {
     title, description: "", route, search: null, now, signedIn: true, holdTimers: false, localStorage: {},
     api: {
@@ -216,8 +216,10 @@ const KEYS = {
       after: { "GET /requests?status=pending": [still] } };
   })(),
   // 9 Outcome
-  "live": { title: "Next trading day: the new account value is live", now: at(NEXT, "10:00"), steps: [W(600), { do: "click", text: "Manage" }, W(500)],
-    manage: { account_value: CHECK_VALUE, current_value: CHECK_VALUE, day_pnl: 0 } },
+  "live": { title: "Next trading day: the new account value is live", now: at(NEXT, "10:00"), steps: [W(800)],
+    manage: { account_value: CHECK_VALUE, current_value: CHECK_VALUE, day_pnl: 0 },
+    // The app announces nothing on go-live day: the new account value simply shows in the table and the portfolio.
+    pfData: { amountDeposited: String(CHECK_VALUE), currentExposure: String(CHECK_VALUE), totalProfit: "0", return: "0.00" } },
   "rejected-530": (() => {
     const rc = recheck(SNAP_PART, at(DAY, "17:20"));
     const r = { ...disapproved, status: "rejected", cash_to_add: rc.cash_to_add, recheck: rc, last_recheck_at: at(DAY, "17:20"), rejected_at: at(DAY, "17:30"), reject_reason: "not back at ideal by 5:30 PM" };

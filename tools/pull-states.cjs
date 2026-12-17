@@ -52,6 +52,11 @@ for (const j of JOURNEYS) for (const s of j.steps) for (const v of s.variants ??
     apiAfterWrite: su.apiAfterWrite ?? null,
     steps: fixSteps(st.steps ?? []), expectText: st.expectText ?? [],
   };
+  // Signup screens that type the email must show the full name too (the recordings left the name box empty).
+  if (route.startsWith("/signup")) {
+    const stp = out[v.src].steps, ei = stp.findIndex((x) => x.do === "type" && x.label === "Enter your email address");
+    if (ei >= 0 && !stp.some((x) => x.do === "type" && x.label === "Enter your full name")) stp.splice(ei, 0, { do: "type", label: "Enter your full name", value: "Akash Ghadge" });
+  }
   brokerMatchesChecklist(out[v.src]);
 }
 
@@ -87,6 +92,23 @@ const walk = (x) => {
   Object.values(x).forEach(walk);
 };
 walk(out);
+// Deploy, "below the minimum" after the margin check: the app sends the visitor back to the amount step. Show an amount under the
+// minimum so the screen says so (the recording stops on the default amount, which looks fine).
+const bm = out["inv-market/dep-configure-below-min"];
+if (bm) {
+  bm.steps = [...bm.steps.filter((s) => !(s.do === "wait" && s.ms === 800)), { do: "wait", ms: 500 }, { do: "type", label: "Account value", value: "50000000" }, { do: "wait", ms: 300 }];
+  bm.expectText = ["Account value (min. \u20b910,00,00,000)", "The minimum allocation is \u20b910,00,00,000."];
+}
+// Portfolio Positions / Orders with no broker linked: the recording still said "connected", so the top bar read "Broker connected".
+// A user with no broker is "not_connected" (same answer shape as above, no pop-up so the page behind stays in view).
+for (const k of ["inv-portfolio/pos-no-broker", "inv-portfolio/ord-no-broker"]) {
+  const s = out[k]; if (!s) continue;
+  s.api["GET /broker/login/status"] = {
+    keys_configured: false, past_login: false, ack: false, popup: null, ack_deadline: "09:00", timezone: "Asia/Kolkata", expires_on: null,
+    last_login: null, state: "not_connected", days_left: null, label: "Broker not connected", paused_algos: [],
+    banner: { show: false, dismissible: false, action: "Renew now" },
+  };
+}
 let text = JSON.stringify(out, null, 1);
 for (const [from, to] of [...swaps].sort((a, b) => b[0].length - a[0].length)) text = text.split(from).join(to);
 // Clients are not staff: every profile says so (the demo build opens Top up and Withdraw to investors, see vite.config.ts).
