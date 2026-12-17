@@ -32,8 +32,7 @@ function App() {
   useEffect(() => writeView(v), [v]);
   const journey = journeyById(v.j)!;
   // "Every screen" is hidden unless switched on (kept in this browser); it opens by itself when a link points into it.
-  const [showEvery, setShowEvery] = useState(() => !!journey.catalog || localStorage.getItem("qap-demo-every") === "1");
-  useEffect(() => localStorage.setItem("qap-demo-every", showEvery ? "1" : "0"), [showEvery]);
+  const [showEvery, setShowEvery] = useState(() => !!journey.catalog);
   useEffect(() => { if (!showEvery && journey.catalog) setV((x) => ({ ...x, j: GUIDED[0].id, s: GUIDED[0].steps[0].id, c: happyChoice(GUIDED[0]) })); }, [showEvery]); // eslint-disable-line
   const byLevers = leverBuilt(journey);
   // Sandbox always starts at the journey's first screen; the steps (and jumping into the middle) are story-only.
@@ -109,6 +108,15 @@ function App() {
   const stepLocked = (i: number) => v.m === "story" && !!stopLabel && i > stepIdx;
 
   // Keyboard (Guided story): left / right = previous / next step; up / down = previous / next outcome of this step.
+  const varRef = useRef<HTMLDivElement>(null), listRef = useRef<HTMLDivElement>(null);
+  // Keep what is selected in view, smoothly, in both halves of the left bar.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      listRef.current?.querySelector(".steps button.on, .jrn.on")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      varRef.current?.querySelector("input:checked")?.closest("label")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }, 60);
+    return () => clearTimeout(t);
+  }, [journey.id, v.s, v.c, showEvery]);
   const keysRef = useRef<(e: KeyboardEvent) => void>(() => {});
   keysRef.current = (e) => {
     if (v.m !== "story" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -168,6 +176,8 @@ function App() {
           <button role="tab" aria-selected={v.m === "sandbox"} className={v.m === "sandbox" ? "on" : ""} onClick={() => go({ m: "sandbox" })}>Sandbox</button>
         </div>}
 
+        <div className="panes">
+          <div className="pane" ref={varRef}>
         {/* The backend choices sit at the top so they are always in reach (no scrolling down to change an outcome). */}
         {v.m === "story" && (shown.length > 0 || (step.variants && step.variants.length > 1)) && (
           <section className="block">
@@ -187,15 +197,32 @@ function App() {
           </section>
         )}
 
+        <section className="block why">
+          <h3>Why you see this <span className="draft">Draft</span></h3>
+          <p>{showSteps ? step.why : journey.summary}</p>
+          {v.m === "story" && variant && <p className="why-opt"><b>{variant.label}:</b> {variant.why}</p>}
+          {shown.filter((l) => v.m === "story" || optionOf(l, v.c).id !== l.happy).map((l) => (
+            <p key={l.id} className="why-opt"><b>{optionOf(l, v.c).label}:</b> {optionOf(l, v.c).why}</p>
+          ))}
+          {v.m === "sandbox" && (
+            <p className="muted">
+              Click through the usual path yourself{byLevers ? " (any 6-digit code works)" : ""}; your tasks tick as you go. To see what happens when the backend says no, use Guided story.
+            </p>
+          )}
+        </section>
+
+        {v.m === "story" && stopLabel && <p className="stop">This path ends here: “{stopLabel}”. Switch it back to the usual answer to carry on.</p>}
+          </div>
+          <div className="pane" ref={listRef}>
         {/* "Every screen" shows in Guided story (Sandbox lists only journeys with tasks; a direct link still opens it). */}
-        {(v.m === "story" || journey.catalog ? (journey.catalog ? ([["Every screen", EVERY], ["Journeys", GUIDED]] as const) : ([["Journeys", GUIDED], ["Every screen", EVERY]] as const)) : ([["Journeys", GUIDED]] as const)).map(([head, list]) => (
+        {(v.m === "story" && showEvery ? ([["Every screen", EVERY]] as const) : ([["Journeys", GUIDED]] as const)).map(([head, list]) => (
         <section className="block" key={head}>
           <h3>{head}</h3>
           {head === "Every screen" && <p className="muted" style={{ margin: "-4px 0 8px" }}>Every state of each part of the app, grouped as in the app. Notes are the team's technical notes.</p>}
           {<ul className="journeys">
             {list.map((j, n) => [j, n] as const).filter(([j]) => v.m === "story" || j.catalog || hasTasks(j)).sort((a, b) => (b[0].id === journey.id ? 1 : 0) - (a[0].id === journey.id ? 1 : 0)).map(([j, n]) => (
               <li key={j.id}>
-                <button className={"jrn" + (j.id === journey.id ? " on" : "")} onClick={() => openJourney(j)}>{head === "Journeys" && <span className="jnum">{n + 1}</span>}{j.title}</button>
+                <button className={"jrn" + (j.id === journey.id ? " on" : "")} onClick={() => openJourney(j)}><span className="jnum">{n + 1}</span>{j.title}</button>
                 {j.id === journey.id && tasks.length > 0 && (
                   <div className="tasks">
                     <p className="tasks-head">Your tasks <span>{doneCount} of {tasks.length} done</span></p>
@@ -235,29 +262,22 @@ function App() {
         </section>
         ))}
 
-        <section className="block why">
-          <h3>Why you see this <span className="draft">Draft</span></h3>
-          <p>{showSteps ? step.why : journey.summary}</p>
-          {v.m === "story" && variant && <p className="why-opt"><b>{variant.label}:</b> {variant.why}</p>}
-          {shown.filter((l) => v.m === "story" || optionOf(l, v.c).id !== l.happy).map((l) => (
-            <p key={l.id} className="why-opt"><b>{optionOf(l, v.c).label}:</b> {optionOf(l, v.c).why}</p>
-          ))}
-          {v.m === "sandbox" && (
-            <p className="muted">
-              Click through the usual path yourself{byLevers ? " (any 6-digit code works)" : ""}; your tasks tick as you go. To see what happens when the backend says no, use Guided story.
-            </p>
-          )}
-        </section>
-
+          </div>
+        </div>
         {v.m === "story" && <p className="muted keys">Keys: ← → steps · ↑ ↓ outcomes · Backspace usual</p>}
 
-        {v.m === "story" && stopLabel && <p className="stop">This path ends here: “{stopLabel}”. Switch it back to the usual answer to carry on.</p>}
         {v.m === "story" && (
+          <div className="dock">
+            <div className="seg" role="tablist" aria-label="What to browse">
+            <button role="tab" aria-selected={!showEvery} className={!showEvery ? "on" : ""} onClick={() => { if (showEvery) setShowEvery(false); }}>Journeys</button>
+            <button role="tab" aria-selected={showEvery} className={showEvery ? "on" : ""} onClick={() => { if (!showEvery) { setShowEvery(true); if (!journey.catalog) openJourney(EVERY[0]); } }}>Every screen</button>
+          </div>
           <footer className="nav">
             <button disabled={stepIdx === 0} onClick={() => go({ s: journey.steps[stepIdx - 1].id })}>Back</button>
             <span className="muted">{stepIdx + 1} / {journey.steps.length}</span>
             <button className="primary" disabled={stepIdx === journey.steps.length - 1 || !!stopLabel} onClick={() => go({ s: journey.steps[stepIdx + 1].id })}>Next</button>
           </footer>
+          </div>
         )}
       </aside>
 
