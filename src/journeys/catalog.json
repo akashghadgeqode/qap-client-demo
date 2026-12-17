@@ -770,7 +770,7 @@
    {
     "id": "broker-login",
     "title": "Broker login",
-    "why": "17 screens in this group. Pick one below.",
+    "why": "16 screens in this group. Pick one below.",
     "ask": "Show the screen where…",
     "variants": [
      {
@@ -790,12 +790,6 @@
       "label": "Broker login expiring, one day",
       "why": "One day left: '1 day' (singular).",
       "src": "inv-market/shell-broker-expiring-1day"
-     },
-     {
-      "id": "shell-broker-expiring-no-date",
-      "label": "Broker login expiring, no date",
-      "why": "The backend sends no expiry date: the strip reads 'Your broker login expires in 3 days.' without 'on ...'.",
-      "src": "inv-market/shell-broker-expiring-no-date"
      },
      {
       "id": "shell-broker-expired",
@@ -1197,44 +1191,6 @@
       "label": "View fee schedule",
       "why": "Opens the fee schedule.",
       "src": "inv-my-algos/mya-leaves-fees"
-     }
-    ]
-   },
-   {
-    "id": "margin-alerts",
-    "title": "Margin alerts",
-    "why": "5 screens in this group. Pick one below.",
-    "ask": "Show the screen where…",
-    "variants": [
-     {
-      "id": "mya-margin-alert",
-      "label": "Margin alert (amber)",
-      "why": "A banner above the tabs: amber, algo running as usual, shortfall table, one bullet per segment (non-cash first), Go to Arrow and Reduce capital.",
-      "src": "inv-my-algos/mya-margin-alert"
-     },
-     {
-      "id": "mya-margin-warning",
-      "label": "Margin warning (red)",
-      "why": "Red banner: at risk of being stopped; one cash bullet.",
-      "src": "inv-my-algos/mya-margin-warning"
-     },
-     {
-      "id": "mya-margin-stopped",
-      "label": "Algo stopped for low margin",
-      "why": "Red banner with the stopped wording naming the algo.",
-      "src": "inv-my-algos/mya-margin-stopped"
-     },
-     {
-      "id": "mya-margin-alert-no-levels",
-      "label": "Margin alert, RMS figures not in yet",
-      "why": "RMS has not sent Available, Required and Trading stops below (0 or missing): those cells show a dash and only the shortfall has a number.",
-      "src": "inv-my-algos/mya-margin-alert-no-levels"
-     },
-     {
-      "id": "mya-margin-reduce-opens-manage",
-      "label": "Reduce capital opens Manage",
-      "why": "Reduce capital on the banner opens the Manage popup (menu).",
-      "src": "inv-my-algos/mya-margin-reduce-opens-manage"
      }
     ]
    },
@@ -1715,44 +1671,6 @@
       "label": "Top up updated",
       "why": "Saved: title Top up updated, summary and cut-off.",
       "src": "inv-my-algos/mya-topup-edit-saved"
-     }
-    ]
-   },
-   {
-    "id": "margin-alerts-mock",
-    "title": "Margin alerts (mock)",
-    "why": "5 screens in this group. Pick one below.",
-    "ask": "Show the screen where…",
-    "variants": [
-     {
-      "id": "mya-mock-margin-alert",
-      "label": "Mock margin banner: alert",
-      "why": "My Algos opened with ?mockMargin=alert: one alert banner above the page with the app's sample numbers (cash and non-cash rows, Refresh, Go to Arrow, Reduce capital, contact line). Nothing is fetched.",
-      "src": "inv-my-algos/mya-mock-margin-alert"
-     },
-     {
-      "id": "mya-mock-margin-warning",
-      "label": "Mock margin banner: warning",
-      "why": "My Algos opened with ?mockMargin=warning: one warning banner above the page with the app's sample numbers (cash and non-cash rows, Refresh, Go to Arrow, Reduce capital, contact line). Nothing is fetched.",
-      "src": "inv-my-algos/mya-mock-margin-warning"
-     },
-     {
-      "id": "mya-mock-margin-stopped",
-      "label": "Mock margin banner: stopped",
-      "why": "My Algos opened with ?mockMargin=stopped: one stopped banner above the page with the app's sample numbers (cash and non-cash rows, Refresh, Go to Arrow, Reduce capital, contact line). Nothing is fetched.",
-      "src": "inv-my-algos/mya-mock-margin-stopped"
-     },
-     {
-      "id": "mya-mock-margin-all",
-      "label": "Mock margin banners: all three",
-      "why": "My Algos opened with ?mockMargin=all: the three banners stacked (alert, warning, stopped) above the page, sample numbers, nothing fetched.",
-      "src": "inv-my-algos/mya-mock-margin-all"
-     },
-     {
-      "id": "mya-mock-margin-reduce-noop",
-      "label": "Mock margin banner: Reduce capital does nothing",
-      "why": "In the mock the buttons are no-ops: clicking Reduce capital leaves the banner as it was and opens no Manage popup (the real banner opens it).",
-      "src": "inv-my-algos/mya-mock-margin-reduce-noop"
      }
     ]
    }
@@ -2763,7 +2681,7 @@
    {
     "id": "orders",
     "title": "Orders",
-    "why": "20 screens in this group. Pick one below.",
+    "why": "17 screens in this group. Pick one below.",
     "ask": "Show the screen where…",
     "variants": [
      {
@@ -2795,18 +2713,6 @@
       "label": "Orders, snapshot fails without a message",
       "why": "Generic message with the path and status.",
       "src": "inv-portfolio/ord-error-generic"
-     },
-     {
-      "id": "ord-unsupported",
-      "label": "Orders, broker not supported yet",
-      "why": "Red line \"Orders aren't supported yet for this broker (<broker>).\" and 'No orders'.",
-      "src": "inv-portfolio/ord-unsupported"
-     },
-     {
-      "id": "ord-xts",
-      "label": "Orders, a day of orders (XTS)",
-      "why": "Five orders sorted by time, oldest first: Complete (green), Open (forest), Cancelled (red); a limit order shows its price with 'Limit' under it, a market order shows 'Market'. Footer '5 rows, end of list'.",
-      "src": "inv-portfolio/ord-xts"
      },
      {
       "id": "ord-search-match",
@@ -2867,12 +2773,6 @@
       "label": "Orders, search by reject reason",
       "why": "The reject reason is searchable: typing 'margin' finds the rejected order.",
       "src": "inv-portfolio/ord-search-reason"
-     },
-     {
-      "id": "ord-xts-plain",
-      "label": "Orders, plain XTS feed",
-      "why": "The plain XTS feed reads like the book feed but has no product: the Product cell is blank.",
-      "src": "inv-portfolio/ord-xts-plain"
      },
      {
       "id": "ord-stale",
@@ -3477,15 +3377,9 @@
    {
     "id": "broker-details",
     "title": "Broker details",
-    "why": "9 screens in this group. Pick one below.",
+    "why": "8 screens in this group. Pick one below.",
     "ask": "Show the screen where…",
     "variants": [
-     {
-      "id": "acct-broker-xts",
-      "label": "Broker details, XTS broker",
-      "why": "broker_id xts is shown by its display name XTS.",
-      "src": "inv-account/acct-broker-xts"
-     },
      {
       "id": "acct-broker-unknown-id",
       "label": "Broker details, broker not in the name list",
