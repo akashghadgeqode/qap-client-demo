@@ -177,42 +177,6 @@ function App() {
         </div>}
 
         <div className="panes">
-          <div className="pane" ref={varRef}>
-        {/* The backend choices sit at the top so they are always in reach (no scrolling down to change an outcome). */}
-        {v.m === "story" && (shown.length > 0 || (step.variants && step.variants.length > 1)) && (
-          <section className="block">
-            <h3 className="whatif-head"><span>What if the backend…</span><button className="reset" onClick={resetAll}>Reset to usual</button></h3>
-            {step.variants && step.variants.length > 1 && (
-              <fieldset className="lever">
-                <legend>{step.ask ?? "The backend answers…"}</legend>
-                {radio(step.id, variant!.id, step.variants, step.variants[0].id)}
-              </fieldset>
-            )}
-            {shown.map((l) => (
-              <fieldset key={l.id} className="lever">
-                <legend>{l.label}</legend>
-                {radio(l.id, optionOf(l, v.c).id, l.options, l.happy)}
-              </fieldset>
-            ))}
-          </section>
-        )}
-
-        <section className="block why">
-          <h3>Why you see this <span className="draft">Draft</span></h3>
-          <p>{showSteps ? step.why : journey.summary}</p>
-          {v.m === "story" && variant && <p className="why-opt"><b>{variant.label}:</b> {variant.why}</p>}
-          {shown.filter((l) => v.m === "story" || optionOf(l, v.c).id !== l.happy).map((l) => (
-            <p key={l.id} className="why-opt"><b>{optionOf(l, v.c).label}:</b> {optionOf(l, v.c).why}</p>
-          ))}
-          {v.m === "sandbox" && (
-            <p className="muted">
-              Click through the usual path yourself{byLevers ? " (any 6-digit code works)" : ""}; your tasks tick as you go. To see what happens when the backend says no, use Guided story.
-            </p>
-          )}
-        </section>
-
-        {v.m === "story" && stopLabel && <p className="stop">This path ends here: “{stopLabel}”. Switch it back to the usual answer to carry on.</p>}
-          </div>
           <div className="pane" ref={listRef}>
         {/* "Every screen" shows in Guided story (Sandbox lists only journeys with tasks; a direct link still opens it). */}
         {(v.m === "story" && showEvery ? ([["Every screen", EVERY]] as const) : ([["Journeys", GUIDED]] as const)).map(([head, list]) => (
@@ -262,6 +226,42 @@ function App() {
         </section>
         ))}
 
+          </div>
+          <div className="pane" ref={varRef}>
+        {/* The backend choices sit at the top so they are always in reach (no scrolling down to change an outcome). */}
+        {v.m === "story" && (shown.length > 0 || (step.variants && step.variants.length > 1)) && (
+          <section className="block">
+            <h3 className="whatif-head"><span>What if the backend…</span><button className="reset" onClick={resetAll}>Reset to usual</button></h3>
+            {step.variants && step.variants.length > 1 && (
+              <fieldset className="lever">
+                <legend>{step.ask ?? "The backend answers…"}</legend>
+                {radio(step.id, variant!.id, step.variants, step.variants[0].id)}
+              </fieldset>
+            )}
+            {shown.map((l) => (
+              <fieldset key={l.id} className="lever">
+                <legend>{l.label}</legend>
+                {radio(l.id, optionOf(l, v.c).id, l.options, l.happy)}
+              </fieldset>
+            ))}
+          </section>
+        )}
+
+        <section className="block why">
+          <h3>Why you see this <span className="draft">Draft</span></h3>
+          <p>{showSteps ? step.why : journey.summary}</p>
+          {v.m === "story" && variant && <p className="why-opt"><b>{variant.label}:</b> {variant.why}</p>}
+          {shown.filter((l) => v.m === "story" || optionOf(l, v.c).id !== l.happy).map((l) => (
+            <p key={l.id} className="why-opt"><b>{optionOf(l, v.c).label}:</b> {optionOf(l, v.c).why}</p>
+          ))}
+          {v.m === "sandbox" && (
+            <p className="muted">
+              Click through the usual path yourself{byLevers ? " (any 6-digit code works)" : ""}; your tasks tick as you go. To see what happens when the backend says no, use Guided story.
+            </p>
+          )}
+        </section>
+
+        {v.m === "story" && stopLabel && <p className="stop">This path ends here: “{stopLabel}”. Switch it back to the usual answer to carry on.</p>}
           </div>
         </div>
         {v.m === "story" && <p className="muted keys">Keys: ← → steps · ↑ ↓ outcomes · Backspace usual</p>}
