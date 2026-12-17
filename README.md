@@ -1,5 +1,7 @@
 # qap-client-demo
 
+> **Handover docs: see [docs/README.md](docs/README.md)** (rules, architecture, status, open work, product flows).
+
 A guided, public demo of the Qode Algo Platform for clients and investors. It shows the **real app screens**, driven by a
 fake backend, so every main state of a journey can be seen and explained without a server.
 

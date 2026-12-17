@@ -62,7 +62,7 @@ const fakeOAuth = {
 const splitStates = {
   name: "split-states",
   generateBundle(this: any) {
-    const all = JSON.parse(readFileSync(path.join(HERE, "src/data/states.json"), "utf8")) as Record<string, unknown>;
+    const all = JSON.parse(readFileSync(process.env.STATES_JSON || path.join(HERE, "src/data/states.json"), "utf8")) as Record<string, unknown>;
     for (const [key, st] of Object.entries(all)) this.emitFile({ type: "asset", fileName: "states/" + key.replace(/\//g, "__") + ".json", source: JSON.stringify(st) });
   },
 };

@@ -20,9 +20,13 @@ const AREAS = [
 // Internal tools, not client screens.
 const SKIP_GROUPS = new Set(["Margin playground"]);
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const APP_BASE = JSON.parse(fs.readFileSync(path.join(__dirname, "../src/data/app-base.json"), "utf8"));
+const MYALGOS = JSON.parse(fs.readFileSync(path.join(STATES, "inv-my-algos.json"), "utf8")).defaults?.api ?? {};
 const out = [], skipped = { unreachable: 0, phone: 0 };
 for (const [area, title] of AREAS) {
   if (area === "withdrawal") { out.push(withdrawCatalog(title)); continue; }
+  if (area === "inv-topup-eod") { out.push(generatedCatalog(area, title, "topup", "tu", "topup-gen.cjs", "Every top-up screen on the current page: amount, margin check, confirm, pending, the 4:10 PM and 5:30 PM outcomes.")); continue; }
+  if (area === "inv-margin") { out.push(generatedCatalog(area, title, "margin", "mm", "margin-gen.cjs", "Every margin monitor screen: all clear, warning, refresh, reduce, stopped, restart and the 5:30 PM outcomes.")); continue; }
   const file = JSON.parse(fs.readFileSync(path.join(STATES, area + ".json"), "utf8"));
   const groups = new Map();
   for (const s of file.states) {
@@ -44,6 +48,22 @@ for (const [area, title] of AREAS) {
 // Withdraw: qap-states' withdrawal states describe the page before engine v5 (holdings actions, old samples). The current page is
 // covered instead from qap-frontend's engine-v5 samples (tools/withdraw-gen.cjs): every sample at every stage it can reach, every
 // check and placing problem, and every request stage on My Algos afterwards.
+// Top up and Margin monitor: the qap-states recordings are stale (30 Nov), so these areas are rebuilt from the generated states
+// (prefixes tu/ and mm/): the steps and labels of the guided journeys (src/journeys/topup.ts, margin.ts), plus any generator key
+// the journey does not use, under "More screens".
+function generatedCatalog(area, title, journeyFile, prefix, genFile, summary) {
+  const esbuild = require(path.join("C:/Users/admin/Desktop/qap-frontend/node_modules/esbuild"));
+  const o = esbuild.buildSync({ entryPoints: [path.join(__dirname, "../src/journeys", journeyFile + ".ts")], bundle: true, format: "cjs", platform: "node", write: false });
+  const m = { exports: {} }; new Function("module", "exports", "require", o.outputFiles[0].text)(m, m.exports, require);
+  const j = m.exports[journeyFile], G = require("./" + genFile), seen = new Set();
+  const grp = (n) => `${n} screen${n > 1 ? "s" : ""} in this group. Pick one below.`;
+  const steps = j.steps.map((s) => ({ id: s.id, title: s.title, why: grp(s.variants.length), ask: "Show the screen where…",
+    variants: s.variants.filter((x) => x.src.startsWith(prefix + "/")).map((x) => { seen.add(x.src.slice(prefix.length + 1)); return { id: s.id + "-" + x.id, label: x.label, why: x.why || "", src: x.src }; }) })).filter((s) => s.variants.length);
+  const rest = Object.keys(G.KEYS).filter((k) => !seen.has(k));
+  if (rest.length) steps.push({ id: "more", title: "More screens", why: grp(rest.length), ask: "Show the screen where…", variants: rest.map((k) => ({ id: k, label: (G.KEYS[k].title || k).replace(/^[^:]*: /, ""), why: "", src: prefix + "/" + k })) });
+  return { id: "all-" + area, title, catalog: true, summary, levers: [], steps };
+}
+
 function withdrawCatalog(title) {
   const W = require("./withdraw-gen.cjs"), S = W.samples();
   const v = (key, label, why = "") => ({ id: key, label, why, src: "wd/" + key });
@@ -60,7 +80,7 @@ function withdrawCatalog(title) {
       step("placed", "Each case: request placed", can.map(([n, s]) => v(`s${n}-placed`, s.label))),
       step("check", "Check problems", [v("check-waiting", "Check running"), v("check-holdings-changed", "Holdings changed (409)"), v("check-expired", "Prices expired (404)"), v("check-failed", "Check failed (500)")]),
       step("place", "Placing problems", [v("place-busy", "Placing…"), v("place-open", "Another request open (409)"), v("place-failed", "Placing failed (500)")]),
-      step("requests", "Requests on My Algos", Object.keys(W.REQS).map((k) => v(k, k.replace(/^req-/, "").replace(/-/g, " ")))),
+      step("requests", "Requests on My Algos", Object.keys(W.OTHER).map((k) => v(k, W.build(k, APP_BASE, MYALGOS)?.title ?? k))),
     ],
   };
 }

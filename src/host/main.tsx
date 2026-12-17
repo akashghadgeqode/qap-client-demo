@@ -143,12 +143,12 @@ function App() {
           <button role="tab" aria-selected={v.m === "sandbox"} className={v.m === "sandbox" ? "on" : ""} onClick={() => go({ m: "sandbox" })}>Sandbox</button>
         </div>
 
-        {/* "Every screen" is hidden from the sidebar; it only appears when a direct link opens one of its screens. */}
-        {(journey.catalog ? ([["Journeys", GUIDED], ["Every screen", EVERY]] as const) : ([["Journeys", GUIDED]] as const)).map(([head, list]) => (
+        {/* "Every screen" shows in Guided story (Sandbox lists only journeys with tasks; a direct link still opens it). */}
+        {(v.m === "story" || journey.catalog ? ([["Journeys", GUIDED], ["Every screen", EVERY]] as const) : ([["Journeys", GUIDED]] as const)).map(([head, list]) => (
         <section className="block" key={head}>
           <h3>{head}</h3>
-          {head === "Every screen" && showEvery && <p className="muted" style={{ margin: "-4px 0 8px" }}>Every state of each part of the app, grouped as in the app. Notes are the team's technical notes.</p>}
-          {(head !== "Every screen" || showEvery) && <ul className="journeys">
+          {head === "Every screen" && <p className="muted" style={{ margin: "-4px 0 8px" }}>Every state of each part of the app, grouped as in the app. Notes are the team's technical notes.</p>}
+          {<ul className="journeys">
             {list.filter((j) => v.m === "story" || j.catalog || hasTasks(j)).map((j) => (
               <li key={j.id}>
                 <button className={"jrn" + (j.id === journey.id ? " on" : "")} onClick={() => openJourney(j)}>{j.title}</button>

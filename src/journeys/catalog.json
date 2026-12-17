@@ -1892,190 +1892,222 @@
   "id": "all-inv-topup-eod",
   "title": "Top up (4:30 PM check)",
   "catalog": true,
-  "summary": "Every top up (4:30 pm check) screen, grouped as in the app.",
+  "summary": "Every top-up screen on the current page: amount, margin check, confirm, pending, the 4:10 PM and 5:30 PM outcomes.",
   "levers": [],
   "steps": [
    {
-    "id": "1-popup",
-    "title": "1 · Popup",
-    "why": "10 screens in this group. Pick one below.",
-    "ask": "Show the screen where…",
-    "variants": [
-     {
-      "id": "eod-amount",
-      "label": "Amount step (EOD on)",
-      "why": "The amount step when the backend says the EOD check is on: Current capital / Top-up / New capital, and the When it applies note in the PDF's wording, with the backend's cut-off (2:00 PM) and check time (4:30 PM).",
-      "src": "inv-topup-eod/eod-amount"
-     },
-     {
-      "id": "eod-amount-typed",
-      "label": "Amount typed",
-      "why": "₹5,00,000 typed: Top-up and New capital update, Continue turns on.",
-      "src": "inv-topup-eod/eod-amount-typed"
-     },
-     {
-      "id": "eod-margin-checking",
-      "label": "Checking margin",
-      "why": "Continue pressed: the margin check is running.",
-      "src": "inv-topup-eod/eod-margin-checking"
-     },
-     {
-      "id": "eod-margin-ok",
-      "label": "Margin check passes",
-      "why": "The broker check passes: required / available / shortfall per row, Continue on. Same as before the EOD change.",
-      "src": "inv-topup-eod/eod-margin-ok"
-     },
-     {
-      "id": "eod-confirm",
-      "label": "Confirm step, box not ticked",
-      "why": "The PDF wording (screens 05/06): Algo, Current capital, Top-up, New capital, Applies from; the before/after 2:00 PM line with the ensure note; the amber balance re-check note with examples and If declined; the tick box. Confirm top-up stays off until the box is ticked.",
-      "src": "inv-topup-eod/eod-confirm"
-     },
-     {
-      "id": "eod-confirm-ticked",
-      "label": "Confirm step, box ticked",
-      "why": "Box ticked: Confirm top-up turns on.",
-      "src": "inv-topup-eod/eod-confirm-ticked"
-     },
-     {
-      "id": "eod-submitting",
-      "label": "Confirming",
-      "why": "While the top-up is placed: Confirming…, Back off.",
-      "src": "inv-topup-eod/eod-submitting"
-     },
-     {
-      "id": "eod-done",
-      "label": "Top-up request submitted",
-      "why": "The backend accepts it (status accepted, check_date set): the PDF wording (screens 07/08): Top-up request submitted, received before/after the 2:00 PM cut-off, confirmed by 4:30 PM, applies from the date, declined and notified if balances fall short; rows Top-up / New capital / Applies from.",
-      "src": "inv-topup-eod/eod-done"
-     },
-     {
-      "id": "eod-error-disclaimer",
-      "label": "Refused: box not agreed (422)",
-      "why": "If the backend answers 422 disclaimer_required: Tick the box above to continue.",
-      "src": "inv-topup-eod/eod-error-disclaimer"
-     },
-     {
-      "id": "eod-off-amount",
-      "label": "Amount step (EOD off)",
-      "why": "When the backend's switch is off (topupEod false) the popup keeps the old wording and the old cut-off.",
-      "src": "inv-topup-eod/eod-off-amount"
-     }
-    ]
-   },
-   {
-    "id": "2-pending-requests",
-    "title": "2 · Pending requests",
+    "id": "open",
+    "title": "Open Top up",
     "why": "2 screens in this group. Pick one below.",
     "ask": "Show the screen where…",
     "variants": [
      {
-      "id": "eod-pending-accepted",
-      "label": "Pending tab: awaiting confirmation",
-      "why": "An accepted EOD top-up, worded as in the PDF: an Awaiting confirmation chip with a clock, Confirmed by 4:30 PM on 30 Nov 2026 on the line under it, Cancel request only (it can't be changed).",
-      "src": "inv-topup-eod/eod-pending-accepted"
+      "id": "open-amount",
+      "label": "Top up opens",
+      "why": "You see your current account value and when a top-up applies.",
+      "src": "tu/amount"
      },
      {
-      "id": "eod-pending-disapproved",
-      "label": "Pending tab: disapproved",
-      "why": "After 4:30 PM a row is below Alert: a Disapproved chip, Add ₹1,80,000 by 5:30 PM and the rows below Alert under it, Refresh and Cancel request.",
-      "src": "inv-topup-eod/eod-pending-disapproved"
+      "id": "open-open",
+      "label": "Another request is already open",
+      "why": "Only one top-up or withdrawal can be open per algo. A note says so, and Top up is off until that request is closed.",
+      "src": "tu/open-request"
      }
     ]
    },
    {
-    "id": "3-banner-and-refresh",
-    "title": "3 · Banner and Refresh",
-    "why": "9 screens in this group. Pick one below.",
-    "ask": "Show the screen where…",
-    "variants": [
-     {
-      "id": "eod-banner-disapproved",
-      "label": "My Algos banner: cash short",
-      "why": "The banner on My Algos for a disapproved top-up, laid out like the margin alert: algo and amount, the status line, Refresh in the corner, the 4:30 PM rows (Required, Available, Shortfall) from the backend, Cancel request.",
-      "src": "inv-topup-eod/eod-banner-disapproved"
-     },
-     {
-      "id": "eod-banner-can-cancel",
-      "label": "Banner: holdings short (can cancel)",
-      "why": "When holdings or pledges are short (can_cancel), the banner adds the line about cancelling and placing a new top-up.",
-      "src": "inv-topup-eod/eod-banner-can-cancel"
-     },
-     {
-      "id": "eod-recheck-busy",
-      "label": "Refresh: checking",
-      "why": "Refresh pressed: the button reads Checking… while the backend re-reads the balances.",
-      "src": "inv-topup-eod/eod-recheck-busy"
-     },
-     {
-      "id": "eod-recheck-passed",
-      "label": "Refresh: approved",
-      "why": "The recheck passes: green toast Approved. Goes live on 1 Dec 2026.",
-      "src": "inv-topup-eod/eod-recheck-passed"
-     },
-     {
-      "id": "eod-recheck-short",
-      "label": "Refresh: still short",
-      "why": "Still below Alert: red toast with the cash still to add and the deadline.",
-      "src": "inv-topup-eod/eod-recheck-short"
-     },
-     {
-      "id": "eod-recheck-closed",
-      "label": "Refresh after 5:30 PM",
-      "why": "409 closed: the deadline has passed, so the top-up was rejected.",
-      "src": "inv-topup-eod/eod-recheck-closed"
-     },
-     {
-      "id": "eod-recheck-changed",
-      "label": "Refresh: top-up changed",
-      "why": "409 not_disapproved (already approved, rejected or cancelled): the list refreshes.",
-      "src": "inv-topup-eod/eod-recheck-changed"
-     },
-     {
-      "id": "eod-recheck-failed",
-      "label": "Refresh: check failed",
-      "why": "Any other failure: Couldn't check your balances just now.",
-      "src": "inv-topup-eod/eod-recheck-failed"
-     },
-     {
-      "id": "eod-cancel-dialog",
-      "label": "Cancel an EOD top-up",
-      "why": "Cancel request on the banner opens the same cancel dialog as other top-ups.",
-      "src": "inv-topup-eod/eod-cancel-dialog"
-     }
-    ]
-   },
-   {
-    "id": "4-manage-menu",
-    "title": "4 · Manage menu",
-    "why": "1 screen in this group. Pick one below.",
-    "ask": "Show the screen where…",
-    "variants": [
-     {
-      "id": "eod-manage-accepted",
-      "label": "Manage with an accepted top-up",
-      "why": "Manage while an EOD top-up is open: the note says it can be cancelled from the Pending requests tab but not changed.",
-      "src": "inv-topup-eod/eod-manage-accepted"
-     }
-    ]
-   },
-   {
-    "id": "5-closed-requests",
-    "title": "5 · Closed requests",
+    "id": "amount",
+    "title": "Enter the amount",
     "why": "2 screens in this group. Pick one below.",
     "ask": "Show the screen where…",
     "variants": [
      {
-      "id": "eod-closed",
-      "label": "Closed requests: approved and rejected",
-      "why": "The fourth tab on My Algos: EOD top-ups that were approved (with the go-live date) or rejected (not by 5:30 PM), newest first, no buttons. A topup_approved or topup_rejected notice's View request opens this tab (/my-algos?tab=closed).",
-      "src": "inv-topup-eod/eod-closed"
+      "id": "amount-typed",
+      "label": "₹10,00,000",
+      "why": "The new account value is ₹60,40,000. Press Continue to check your margin.",
+      "src": "tu/typed"
      },
      {
-      "id": "eod-closed-empty",
-      "label": "Closed requests: none yet",
-      "why": "No approved or rejected top-ups yet.",
-      "src": "inv-topup-eod/eod-closed-empty"
+      "id": "amount-belowMin",
+      "label": "Below the minimum (₹0)",
+      "why": "A top-up must be more than ₹0. There is no other minimum. Continue stays off until you enter an amount.",
+      "src": "tu/below-min"
+     }
+    ]
+   },
+   {
+    "id": "margin",
+    "title": "Margin check",
+    "why": "4 screens in this group. Pick one below.",
+    "ask": "Show the screen where…",
+    "variants": [
+     {
+      "id": "margin-ok",
+      "label": "Are enough",
+      "why": "Every row is covered. Continue is on.",
+      "src": "tu/margin-ok"
+     },
+     {
+      "id": "margin-covered",
+      "label": "Are enough with spare cash covering a gap",
+      "why": "Collateral is a little short, but your spare cash covers it. You can go on.",
+      "src": "tu/margin-covered"
+     },
+     {
+      "id": "margin-buffer",
+      "label": "Are within the 0.5% buffer",
+      "why": "Cash is a touch under what's required, but within the 0.5% allowed. You can go on.",
+      "src": "tu/margin-buffer"
+     },
+     {
+      "id": "margin-short",
+      "label": "Are short",
+      "why": "The screen shows what to add at your broker, with Go to broker. Continue stays off until you add it and refresh.",
+      "src": "tu/margin-short"
+     }
+    ]
+   },
+   {
+    "id": "confirm",
+    "title": "Confirm and agree",
+    "why": "2 screens in this group. Pick one below.",
+    "ask": "Show the screen where…",
+    "variants": [
+     {
+      "id": "confirm-ticked",
+      "label": "Ticked",
+      "why": "Confirm top-up is on.",
+      "src": "tu/confirm-ticked"
+     },
+     {
+      "id": "confirm-unticked",
+      "label": "Not ticked",
+      "why": "Confirm top-up stays off until you tick the box.",
+      "src": "tu/confirm-unticked"
+     }
+    ]
+   },
+   {
+    "id": "submit",
+    "title": "Request submitted",
+    "why": "2 screens in this group. Pick one below.",
+    "ask": "Show the screen where…",
+    "variants": [
+     {
+      "id": "submit-before",
+      "label": "Before 2:00 PM",
+      "why": "It is confirmed by 4:10 PM today. The new account value applies from tomorrow, Fri 18 Dec.",
+      "src": "tu/submitted"
+     },
+     {
+      "id": "submit-after",
+      "label": "After 2:00 PM",
+      "why": "It is checked on the next trading day, by 4:10 PM on Fri 18 Dec, and applies from Mon 21 Dec. The next steps show the same-day case.",
+      "src": "tu/submitted-after"
+     }
+    ]
+   },
+   {
+    "id": "cancel",
+    "title": "Cancel until 2:00 PM",
+    "why": "4 screens in this group. Pick one below.",
+    "ask": "Show the screen where…",
+    "variants": [
+     {
+      "id": "cancel-waiting",
+      "label": "Leave it",
+      "why": "It waits for the 4:10 PM check. Cancel request is there until 2:00 PM.",
+      "src": "tu/pending"
+     },
+     {
+      "id": "cancel-cancelled",
+      "label": "Cancel it",
+      "why": "After you say yes, it is cancelled. Nothing changes in your account.",
+      "src": "tu/cancelled"
+     },
+     {
+      "id": "cancel-locked",
+      "label": "Look after 2:00 PM",
+      "why": "The request has locked for the 4:10 PM check, so the Cancel button is gone.",
+      "src": "tu/locked"
+     },
+     {
+      "id": "cancel-late",
+      "label": "Press Cancel just as it locks",
+      "why": "The backend refuses: it locked at 2:00 PM on its check day.",
+      "src": "tu/late"
+     }
+    ]
+   },
+   {
+    "id": "check",
+    "title": "The 4:10 PM check",
+    "why": "3 screens in this group. Pick one below.",
+    "ask": "Show the screen where…",
+    "variants": [
+     {
+      "id": "check-approved",
+      "label": "Enough margin",
+      "why": "The top-up is approved. It moves to Closed requests: \"Approved · goes live Fri 18 Dec\".",
+      "src": "tu/approved"
+     },
+     {
+      "id": "check-short",
+      "label": "Not enough",
+      "why": "A red banner says it has not been approved: add ₹3,88,000 of cash by 5:30 PM today, then Refresh.",
+      "src": "tu/disapproved"
+     },
+     {
+      "id": "check-noData",
+      "label": "It can't read your balances",
+      "why": "The Qode team decides it by hand by 5:30 PM. You still see \"Awaiting confirmation\".",
+      "src": "tu/rms"
+     }
+    ]
+   },
+   {
+    "id": "refresh",
+    "title": "Fix the shortfall",
+    "why": "2 screens in this group. Pick one below.",
+    "ask": "Show the screen where…",
+    "variants": [
+     {
+      "id": "refresh-met",
+      "label": "The shortfall met",
+      "why": "Approved. A green banner says no more action is needed, and it applies from Fri 18 Dec.",
+      "src": "tu/met"
+     },
+     {
+      "id": "refresh-short",
+      "label": "Still short",
+      "why": "You added ₹2,00,000. It still needs ₹1,88,000 more by 5:30 PM.",
+      "src": "tu/still-short"
+     }
+    ]
+   },
+   {
+    "id": "outcome",
+    "title": "Outcome",
+    "why": "3 screens in this group. Pick one below.",
+    "ask": "Show the screen where…",
+    "variants": [
+     {
+      "id": "outcome-live",
+      "label": "It goes live next trading day",
+      "why": "On Fri 18 Dec your account value is ₹59,40,000 (yesterday's value with the ₹10,00,000 added). You can place a new top-up.",
+      "src": "tu/live"
+     },
+     {
+      "id": "outcome-cancelled",
+      "label": "Cancelled at 5:30 PM",
+      "why": "The shortfall was not met by 5:30 PM. A grey banner says the algo carries on at ₹49,40,000. You can place a new top-up.",
+      "src": "tu/rejected-530"
+     },
+     {
+      "id": "outcome-notProcessed",
+      "label": "It could not be processed",
+      "why": "There was no decision on it by 5:30 PM. A grey banner says so. You can place a new top-up.",
+      "src": "tu/not-processed"
      }
     ]
    }
@@ -2185,7 +2217,7 @@
      {
       "id": "s7-entered",
       "label": "Case F: target blocked, rows below ideal",
-      "why": "Blocked: non-cash collateral would be below ideal at the target",
+      "why": "Blocked: collateral margin would be below ideal at the target",
       "src": "wd/s7-entered"
      },
      {
@@ -2345,68 +2377,98 @@
    {
     "id": "requests",
     "title": "Requests on My Algos",
-    "why": "10 screens in this group. Pick one below.",
+    "why": "15 screens in this group. Pick one below.",
     "ask": "Show the screen where…",
     "variants": [
      {
+      "id": "start-manage",
+      "label": "My Algos: Manage, Withdraw",
+      "why": "",
+      "src": "wd/start-manage"
+     },
+     {
+      "id": "start-banner",
+      "label": "My Algos: margin warning, Reduce Allocation",
+      "why": "",
+      "src": "wd/start-banner"
+     },
+     {
+      "id": "start-locked",
+      "label": "My Algos: stopped by the margin monitor, Withdraw locked",
+      "why": "",
+      "src": "wd/start-locked"
+     },
+     {
       "id": "req-placed",
-      "label": "placed",
+      "label": "Pending requests: placed",
       "why": "",
       "src": "wd/req-placed"
      },
      {
+      "id": "req-changed",
+      "label": "Change: ₹50 L → ₹1 Cr, saved",
+      "why": "",
+      "src": "wd/req-changed"
+     },
+     {
+      "id": "req-cancelled",
+      "label": "Cancel: confirmed",
+      "why": "",
+      "src": "wd/req-cancelled"
+     },
+     {
       "id": "req-placed-locked",
-      "label": "placed locked",
+      "label": "Pending requests: past 2:00 PM, locked",
       "why": "",
       "src": "wd/req-placed-locked"
      },
      {
-      "id": "req-being-checked",
-      "label": "being checked",
-      "why": "",
-      "src": "wd/req-being-checked"
-     },
-     {
       "id": "req-confirmed",
-      "label": "confirmed",
+      "label": "Pending requests: confirmed",
       "why": "",
       "src": "wd/req-confirmed"
      },
      {
-      "id": "req-declined",
-      "label": "declined",
-      "why": "",
-      "src": "wd/req-declined"
-     },
-     {
-      "id": "req-declined-value",
-      "label": "declined value",
-      "why": "",
-      "src": "wd/req-declined-value"
-     },
-     {
-      "id": "req-declined-closed",
-      "label": "declined closed",
-      "why": "",
-      "src": "wd/req-declined-closed"
-     },
-     {
-      "id": "req-done",
-      "label": "done",
-      "why": "",
-      "src": "wd/req-done"
-     },
-     {
       "id": "req-released",
-      "label": "released",
+      "label": "Closed requests: holdings released",
       "why": "",
       "src": "wd/req-released"
      },
      {
-      "id": "req-cancelled",
-      "label": "cancelled",
+      "id": "req-declined",
+      "label": "My Algos: declined at 4:10 PM",
       "why": "",
-      "src": "wd/req-cancelled"
+      "src": "wd/req-declined"
+     },
+     {
+      "id": "req-being-checked",
+      "label": "Pending requests: handed to the Qode team",
+      "why": "",
+      "src": "wd/req-being-checked"
+     },
+     {
+      "id": "replace-confirmed",
+      "label": "Place again after a decline: approved",
+      "why": "",
+      "src": "wd/replace-confirmed"
+     },
+     {
+      "id": "replace-declined",
+      "label": "Place again after a decline: rejected",
+      "why": "",
+      "src": "wd/replace-declined"
+     },
+     {
+      "id": "replace-too-late",
+      "label": "Closed requests: declined, too late to place again",
+      "why": "",
+      "src": "wd/replace-too-late"
+     },
+     {
+      "id": "req-done",
+      "label": "Closed requests: done",
+      "why": "",
+      "src": "wd/req-done"
      }
     ]
    }
@@ -2416,246 +2478,228 @@
   "id": "all-inv-margin",
   "title": "Margin monitor",
   "catalog": true,
-  "summary": "Every margin monitor screen, grouped as in the app.",
+  "summary": "Every margin monitor screen: all clear, warning, refresh, reduce, stopped, restart and the 5:30 PM outcomes.",
   "levers": [],
   "steps": [
    {
-    "id": "1-heartbeat-dot",
-    "title": "1 · Heartbeat dot",
-    "why": "6 screens in this group. Pick one below.",
-    "ask": "Show the screen where…",
-    "variants": [
-     {
-      "id": "mm-running-ok",
-      "label": "Running, heartbeat OK (green dot)",
-      "why": "monitor true, heartbeat OK, state running: a green dot next to the algo name on its My Algos card and no banner. The tooltip reads \"Checked <time>\" (shown inline here so it can be read without hovering). Driven by GET /algos/qye_plus_plus/checksegments.",
-      "src": "inv-margin/mm-running-ok"
-     },
-     {
-      "id": "mm-alert-a",
-      "label": "ALERT, Option A: amber dot only",
-      "why": "heartbeat ALERT, state running: the dot turns amber and nothing else changes (the process sends no notice at Alert). Option A of two: for the team to choose.",
-      "src": "inv-margin/mm-alert-a"
-     },
-     {
-      "id": "mm-alert-b",
-      "label": "ALERT, Option B: dot + 'Margin getting low' note",
-      "why": "The same ALERT answer, with a small one-line note under the algo name (no buttons). Option B of two: for the team to choose.",
-      "src": "inv-margin/mm-alert-b"
-     },
-     {
-      "id": "mm-no-data",
-      "label": "NO_DATA (grey dot, last checked)",
-      "why": "heartbeat NO_DATA (RMS gave no readable answer; the account stays as it was): a grey dot whose tooltip says when it was last checked.",
-      "src": "inv-margin/mm-no-data"
-     },
-     {
-      "id": "mm-state-null",
-      "label": "Before the first read (state null)",
-      "why": "monitor true but no read yet (state null, no checked_at, no figures): a grey dot, tooltip \"Not checked yet\". It appears the first minute after go-live.",
-      "src": "inv-margin/mm-state-null"
-     },
-     {
-      "id": "mm-monitor-off",
-      "label": "Monitor off: today's UI unchanged",
-      "why": "The old checksegments answer (no monitor field, the switch is off): no dot, no note, the app's own banners behave as today. Nothing in this area shows.",
-      "src": "inv-margin/mm-monitor-off"
-     }
-    ]
-   },
-   {
-    "id": "2-warning-banner",
-    "title": "2 · Warning banner",
-    "why": "6 screens in this group. Pick one below.",
-    "ask": "Show the screen where…",
-    "variants": [
-     {
-      "id": "mm-warning",
-      "label": "Warning banner (the app's own banner, cash short)",
-      "why": "state warning, drawn with the app's OWN margin banner (MarginAlertBanner, as built today): title, table, \"Add at least\" line, Go to Arrow, Reduce capital and Refresh. The table comes from stage_items, which the backend sends EMPTY today: these rows are a PROPOSAL for Vyom (PDF Example 1 at 12:30 PM: account 25.50 Cr, cash 4.50 Cr, required at ideal 30% = 7.65 Cr, shortfall 3.15 Cr = warning.amount, trading stops below 15% = 3.825 Cr; non-cash is not short, so no row). Added (proposed): the \"As of\" line from warning.as_of.",
-      "src": "inv-margin/mm-warning"
-     },
-     {
-      "id": "mm-warning-both",
-      "label": "Warning: cash and non-cash both short",
-      "why": "A second sample (not from the PDF): account 20.00 Cr, cash 3.20 Cr (16%), non-cash 5.50 Cr (27.5%). Two rows in the app's banner, one \"Add at least\" line each. warning.amount 7.30 Cr = the two shortfalls together. stage_items is a PROPOSAL (the backend sends [] today).",
-      "src": "inv-margin/mm-warning-both"
-     },
-     {
-      "id": "mm-refresh-busy",
-      "label": "Refresh: reading",
-      "why": "Refresh pressed: POST /algos/qye_plus_plus/margin/refresh is running (the backend reads RMS now; it answers the same within 5 seconds). The button reads Refreshing.",
-      "src": "inv-margin/mm-refresh-busy"
-     },
-     {
-      "id": "mm-refreshed",
-      "label": "Refreshed: new amount and time",
-      "why": "The refresh answer {banner: <checksegments body>} replaces the banner: 2,15,00,000 as of 1:00 PM. No second call.",
-      "src": "inv-margin/mm-refreshed"
-     },
-     {
-      "id": "mm-refresh-409",
-      "label": "Refresh: 409 not_in_warning (banner goes)",
-      "why": "The account has left Warning since the page loaded: refresh answers 409 not_in_warning, the page refetches checksegments (now running) and the banner disappears. Only the green dot is left.",
-      "src": "inv-margin/mm-refresh-409"
-     },
-     {
-      "id": "mm-refresh-503",
-      "label": "Refresh: 503 data_unavailable",
-      "why": "RMS could not be read: the banner stays as it was and a line under it says the read failed and to try again.",
-      "src": "inv-margin/mm-refresh-503"
-     }
-    ]
-   },
-   {
-    "id": "3-stopped",
-    "title": "3 · Stopped",
+    "id": "clear",
+    "title": "All clear",
     "why": "3 screens in this group. Pick one below.",
     "ask": "Show the screen where…",
     "variants": [
      {
-      "id": "mm-stopped",
-      "label": "Stopped banner (the app's own banner, cash short)",
-      "why": "state stopped, drawn with the app's OWN margin banner (stopped tone and title as built). PDF Example 1 at 2:15 PM: account 23.40 Cr, cash 3.40 Cr, required 7.02 Cr, shortfall 3.62 Cr, stops below 3.51 Cr. stage_items is a PROPOSAL (the backend sends [] today). Proposed changes to the banner: the PDF's line (\"derivative positions squared off; holdings untouched\", the app's banner says \"all open positions have been closed\") with the deadline from checksegments, and Restart in place of Reduce capital (the backend refuses a reduce while stopped).",
-      "src": "inv-margin/mm-stopped"
+      "id": "clear-ok",
+      "label": "Healthy",
+      "why": "A green dot, \"Checked 10:42 AM\" on hover. No banner.",
+      "src": "mm/ok"
      },
      {
-      "id": "mm-stopped-noncash",
-      "label": "Stopped on non-cash",
-      "why": "PDF Example 2 at 2:40 PM: account 25.00 Cr, cash 9.00 Cr, non-cash 4.00 Cr. Extra cash = 9.00 - 30% x 25.00 = 1.50 Cr counts as non-cash, so available non-cash = 5.50 Cr against 12.50 Cr required (50%): shortfall 7.00 Cr, stops below 6.25 Cr (25%). Cash is not short. stage_items is a PROPOSAL; whether \"available\" includes extra cash is for Vyom to confirm.",
-      "src": "inv-margin/mm-stopped-noncash"
+      "id": "clear-alert",
+      "label": "Getting low (amber dot)",
+      "why": "An amber dot and the note \"Margin getting low\". No banner and no message yet: it is an early heads-up.",
+      "src": "mm/alert"
      },
      {
-      "id": "mm-manage-blocked",
+      "id": "clear-nodata",
+      "label": "Not read yet",
+      "why": "A grey dot and \"Margin data not available\".",
+      "src": "mm/nodata"
+     }
+    ]
+   },
+   {
+    "id": "warning",
+    "title": "Warning",
+    "why": "3 screens in this group. Pick one below.",
+    "ask": "Show the screen where…",
+    "variants": [
+     {
+      "id": "warning-both",
+      "label": "Cash and collateral both short",
+      "why": "Cash is ₹1.7 Cr short and collateral margin ₹1.4 Cr. Add at least ₹3.1 Cr, or reduce the allocation to ₹11.5 Cr or lower.",
+      "src": "mm/warning"
+     },
+     {
+      "id": "warning-cash",
+      "label": "Only cash short",
+      "why": "Collateral is fine. The banner says \"Cash is low\" and how much cash to add.",
+      "src": "mm/warning-cash"
+     },
+     {
+      "id": "warning-bell",
+      "label": "The notice and email",
+      "why": "You are also told in the bell and by email: \"Margin shortfall: action required\".",
+      "src": "mm/warning-bell"
+     }
+    ]
+   },
+   {
+    "id": "refresh",
+    "title": "Add money, then Refresh",
+    "why": "4 screens in this group. Pick one below.",
+    "ask": "Show the screen where…",
+    "variants": [
+     {
+      "id": "refresh-cleared",
+      "label": "The banner clears",
+      "why": "Back to a green dot, no banner. (The state moves on the next check.)",
+      "src": "mm/cleared"
+     },
+     {
+      "id": "refresh-recovered",
+      "label": "Better, still low",
+      "why": "Out of Warning, but \"Margin getting low\" stays until balances are fully back.",
+      "src": "mm/recovered"
+     },
+     {
+      "id": "refresh-short",
+      "label": "Still short",
+      "why": "The banner stays, with the new time and a smaller shortfall.",
+      "src": "mm/refresh-short"
+     },
+     {
+      "id": "refresh-failed",
+      "label": "Balances can't be read",
+      "why": "\"Couldn't read your margin, try again\".",
+      "src": "mm/refresh-failed"
+     }
+    ]
+   },
+   {
+    "id": "reduce",
+    "title": "Or reduce the allocation",
+    "why": "1 screen in this group. Pick one below.",
+    "ask": "Show the screen where…",
+    "variants": [
+     {
+      "id": "reduce-page",
+      "label": "The Reduce page opens",
+      "why": "It is the same flow as Reduce allocation (see that journey): choose the amount, agree and place the request.",
+      "src": "mm/reduce"
+     }
+    ]
+   },
+   {
+    "id": "stop",
+    "title": "Stopped",
+    "why": "3 screens in this group. Pick one below.",
+    "ask": "Show the screen where…",
+    "variants": [
+     {
+      "id": "stop-stopped",
+      "label": "Stopped, can be restarted",
+      "why": "\"Algo stopped: Margin too low\". Next steps: restart before 5:30 PM, or the allocation is reduced automatically to ₹9.5 Cr.",
+      "src": "mm/stopped"
+     },
+     {
+      "id": "stop-belowMin",
+      "label": "Stopped, balances below the minimum",
+      "why": "Your balances support less than ₹4.5 Cr, so restart before the next billing date or you will be unsubscribed.",
+      "src": "mm/stopped-belowmin"
+     },
+     {
+      "id": "stop-locked",
       "label": "Manage while stopped",
-      "why": "Manage opened on a stopped algo: Top up and Reduce are switched off with the reason (the backend answers them 409 margin_stopped while stopped, restarting, reduced or shut); Unsubscribe still works. In today's app Top up and Withdraw are staff-only and Reduce is not offered in the menu: this is how the menu would read once they are.",
-      "src": "inv-margin/mm-manage-blocked"
+      "why": "Top up and Withdraw are locked: \"Not available while your algo is stopped. Restart it first.\"",
+      "src": "mm/stopped-manage"
      }
     ]
    },
    {
-    "id": "4-restart-screen",
-    "title": "4 · Restart screen",
-    "why": "10 screens in this group. Pick one below.",
+    "id": "restart",
+    "title": "Restart before 5:30 PM",
+    "why": "3 screens in this group. Pick one below.",
     "ask": "Show the screen where…",
     "variants": [
      {
-      "id": "mm-restart-default",
-      "label": "Restart screen: default",
-      "why": "Restart on the banner opens a modal, like deploy and top-up (GET /algos/qye_plus_plus/restart: default = max = the value at Stop 23.40 Cr, min from min_value, deadline 5:30 PM). The value is pre-filled; the range and the deadline are shown; Check margin runs the check.",
-      "src": "inv-margin/mm-restart-default"
+      "id": "restart-ok",
+      "label": "Enough margin",
+      "why": "\"Trading resumes on 18 Dec 2026\" and the button \"Restart at ₹20,00,00,000\".",
+      "src": "mm/restart-ok"
      },
      {
-      "id": "mm-restart-over-max",
-      "label": "Restart screen: value above the maximum",
-      "why": "A value above the value at Stop (max_value) shows the error in place and Check margin stays off. (Raising it later is a top-up.)",
-      "src": "inv-margin/mm-restart-over-max"
+      "id": "restart-short",
+      "label": "Not enough",
+      "why": "Fund the shortfall, then Refresh margin.",
+      "src": "mm/restart-short"
      },
      {
-      "id": "mm-restart-checking",
-      "label": "Restart screen: checking margin",
-      "why": "Check margin pressed: POST /algos/qye_plus_plus/restart/check is running; the rows are not drawn yet.",
-      "src": "inv-margin/mm-restart-checking"
-     },
-     {
-      "id": "mm-restart-allowed",
-      "label": "Check ALLOWED",
-      "why": "restart/check answers ALLOWED: the real deploy rows (Required, Available, Shortfall) all pass, \"Goes live on 4 Dec 2026\" from restart.go_live, and Restart at ₹23,40,00,000 turns on.",
-      "src": "inv-margin/mm-restart-allowed"
-     },
-     {
-      "id": "mm-restart-blocked",
-      "label": "Check BLOCKED",
-      "why": "restart/check answers BLOCKED: the cash row is short (red), Restart stays off and a line says to add funds in the broker account and Refresh margin. The deploy screen's own \"To deploy X, add this\" box is not used here (its wording is for deploying): open point.",
-      "src": "inv-margin/mm-restart-blocked"
-     },
-     {
-      "id": "mm-restart-submitting",
-      "label": "Restarting…",
-      "why": "Restart pressed: POST /algos/qye_plus_plus/restart is running (it re-checks the margin on the server).",
-      "src": "inv-margin/mm-restart-submitting"
-     },
-     {
-      "id": "mm-restart-done",
-      "label": "Restart accepted",
-      "why": "The backend accepts it (state restarting, restart_value, go_live): \"Restarts at ₹23,40,00,000 on 4 Dec 2026\".",
-      "src": "inv-margin/mm-restart-done"
-     },
-     {
-      "id": "mm-restart-409-check",
-      "label": "Restart refused: 409 margin_check_failed",
-      "why": "The server's own check at the moment of restarting fails (the balances changed since the check): 409 margin_check_failed with detail.result, drawn exactly like a BLOCKED check.",
-      "src": "inv-margin/mm-restart-409-check"
-     },
-     {
-      "id": "mm-restart-window-closed",
-      "label": "Window closed",
-      "why": "GET /restart answers window_open false (the 5:30 PM deadline has passed): a message and no form.",
-      "src": "inv-margin/mm-restart-window-closed"
-     },
-     {
-      "id": "mm-restart-409-closed",
-      "label": "Restart refused: 409 restart_closed",
-      "why": "The window closed between the check and the click: 409 restart_closed, a line says nothing was changed.",
-      "src": "inv-margin/mm-restart-409-closed"
+      "id": "restart-closed",
+      "label": "After 5:30 PM",
+      "why": "\"The restart window has closed.\" Your relationship manager will contact you.",
+      "src": "mm/restart-closed"
      }
     ]
    },
    {
-    "id": "5-after-the-stop",
-    "title": "5 · After the Stop",
-    "why": "5 screens in this group. Pick one below.",
-    "ask": "Show the screen where…",
-    "variants": [
-     {
-      "id": "mm-restarting",
-      "label": "Restarting: accepted, goes live",
-      "why": "state restarting: a green status banner, no button. The go-live date (and the value) are PROPOSED fields on checksegments (go_live, restart_value): the api-reference does not send them for restarting yet (handoff gap).",
-      "src": "inv-margin/mm-restarting"
-     },
-     {
-      "id": "mm-reduced",
-      "label": "Reduced: value lowered",
-      "why": "state reduced (the 5:30 PM reduction): a green status banner, no button. reduced_value is a PROPOSED field on checksegments (handoff gap); the client is also told by notice.",
-      "src": "inv-margin/mm-reduced"
-     },
-     {
-      "id": "mm-shut",
-      "label": "Shut until the quarter end",
-      "why": "state shut (balances support less than the minimum): red banner with Restart. The minimum (₹4.5 Cr) is read from GET /restart min_value, never fixed in the page; the deadline is 2:00 PM on the last restart day (31 Dec).",
-      "src": "inv-margin/mm-shut"
-     },
-     {
-      "id": "mm-restart-from-shut",
-      "label": "Restart from shut",
-      "why": "The same Restart screen from a shut account: 2:00 PM cut-off, range up to the value at shut (6.00 Cr), and after the check the go-live is the next trading day (Mon 7 Dec, as Fri 4 Dec before 2 PM goes live the trading day after).",
-      "src": "inv-margin/mm-restart-from-shut"
-     },
-     {
-      "id": "mm-closed",
-      "label": "Closed at the quarter end",
-      "why": "state closed: the margin unsubscribe has happened. The algo is gone from My Algos (no subscription, so no checksegments call) and the inbox holds the notice (bell opened).",
-      "src": "inv-margin/mm-closed"
-     }
-    ]
-   },
-   {
-    "id": "6-notifications",
-    "title": "6 · Notifications",
+    "id": "restarting",
+    "title": "Restart confirmed",
     "why": "2 screens in this group. Pick one below.",
     "ask": "Show the screen where…",
     "variants": [
      {
-      "id": "mm-notifications",
-      "label": "Notifications: the six margin notices",
-      "why": "The inbox page with the six new event types (margin_warning, margin_stopped, margin_restarted, margin_reduced, margin_shut, margin_closed), titles as in the brief, bodies ours. Only fixtures are new: the page is the real one. Today a notice with these event types opens nothing; the Restart buttons need data.action_url + action_label (proposal).",
-      "src": "inv-margin/mm-notifications"
+      "id": "restarting-confirmed",
+      "label": "Restart confirmed",
+      "why": "A green banner: \"Restart request confirmed\", trading resumes Fri 18 Dec 2026 at ₹20,00,00,000.",
+      "src": "mm/restarting"
      },
      {
-      "id": "mm-notifications-bell",
-      "label": "Bell with a margin_stopped notice",
-      "why": "The bell, opened, with a fresh \"Algo stopped: Margin too low\" notice on top.",
-      "src": "inv-margin/mm-notifications-bell"
+      "id": "restarting-resumed",
+      "label": "Trading resumed",
+      "why": "Fri 18 Dec: the green dot is back and you are told \"Trading resumed\".",
+      "src": "mm/resumed"
+     }
+    ]
+   },
+   {
+    "id": "evening",
+    "title": "5:30 PM, no restart",
+    "why": "3 screens in this group. Pick one below.",
+    "ask": "Show the screen where…",
+    "variants": [
+     {
+      "id": "evening-reduced",
+      "label": "Balances support ₹4.5 Cr or more",
+      "why": "\"Allocation reduced\" to ₹9.5 Cr. Trading resumes from the next trading session.",
+      "src": "mm/reduced"
+     },
+     {
+      "id": "evening-shut",
+      "label": "Balances below ₹4.5 Cr",
+      "why": "Trading is halted until the fee date, 31 Dec 2026. Restart by 2:00 PM that day.",
+      "src": "mm/shut"
+     },
+     {
+      "id": "evening-team",
+      "label": "Balances can't be read",
+      "why": "The Qode team decides by hand.",
+      "src": "mm/team-decides"
+     }
+    ]
+   },
+   {
+    "id": "shut",
+    "title": "Halted: restart or be unsubscribed",
+    "why": "3 screens in this group. Pick one below.",
+    "ask": "Show the screen where…",
+    "variants": [
+     {
+      "id": "shut-restart",
+      "label": "Restart before 2:00 PM",
+      "why": "Choose a value your balances support. It resumes the next trading day (the day after if placed after 2:00 PM).",
+      "src": "mm/shut-restart"
+     },
+     {
+      "id": "shut-late",
+      "label": "Restart after 2:00 PM",
+      "why": "Trading resumes one day later: 24 Dec 2026.",
+      "src": "mm/shut-restart-late"
+     },
+     {
+      "id": "shut-closed",
+      "label": "Not restarted",
+      "why": "On 31 Dec you are unsubscribed. You can subscribe again at any time.",
+      "src": "mm/closed"
      }
     ]
    }

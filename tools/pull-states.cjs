@@ -23,6 +23,7 @@ const area = (a) => (areas[a] ??= JSON.parse(fs.readFileSync(path.join(STATES, a
 const fixSteps = (steps) => steps.flatMap((s) => {
   if (s.do === "click" && s.text === "Reduce capital") return [{ ...s, text: "Reduce Allocation" }];
   if (s.do === "click" && s.text === "Check margin") return [{ ...s, text: "Review margin requirement" }];
+  if (s.do === "type" && s.label === "Capital to allocate") return [{ ...s, label: "Account value" }];
   if (s.do === "type" && s.label === "Restart value") return [{ ...s, label: "Account value" }];
   return [s];
 });
@@ -30,7 +31,9 @@ const out = {};
 const problems = [];
 for (const j of JOURNEYS) for (const s of j.steps) for (const v of s.variants ?? []) {
   const [a, id] = v.src.split("/");
-  if (a === "wd") { const st = require("./withdraw-gen.cjs").build(id, APP_BASE, area("inv-my-algos").defaults?.api ?? {}); if (!st) problems.push(`${j.id}/${s.id}: no withdraw key ${id}`); else out[v.src] = st; continue; }
+  // Generated areas (built from the current app/backend code, not qap-states): "<prefix>/<key>" -> generator.build(key, ...).
+  const GEN = { wd: "./withdraw-gen.cjs", tu: "./topup-gen.cjs", mm: "./margin-gen.cjs" };
+  if (GEN[a]) { const st = require(GEN[a]).build(id, APP_BASE, area("inv-my-algos").defaults?.api ?? {}); if (!st) problems.push(`${j.id}/${s.id}: no ${a} key ${id}`); else out[v.src] = st; continue; }
   let file; try { file = area(a); } catch { problems.push(`${j.id}/${s.id}: no area ${a}`); continue; }
   const st = file.states.find((x) => x.id === id);
   if (!st) { problems.push(`${j.id}/${s.id}: no state ${v.src}`); continue; }
@@ -88,7 +91,8 @@ let text = JSON.stringify(out, null, 1);
 for (const [from, to] of [...swaps].sort((a, b) => b[0].length - a[0].length)) text = text.split(from).join(to);
 // Clients are not staff: every profile says so (the demo build opens Top up and Withdraw to investors, see vite.config.ts).
 text = text.replace(/"is_admin": true/g, '"is_admin": false');
-fs.writeFileSync(path.join(HERE, "src/data/states.json"), text);
+// STATES_OUT: write elsewhere (parallel test builds), else the demo's own file.
+fs.writeFileSync(process.env.STATES_OUT || path.join(HERE, "src/data/states.json"), text);
 console.log(`broker set to not connected (checklist says so): ${(brokerMatchesChecklist.fixed ?? []).length}`);
 console.log(`${Object.keys(out).length} states written; people swapped: ${[...swaps.keys()].join(", ")}`);
 if (problems.length) { console.log("PROBLEMS:\n  " + problems.join("\n  ")); process.exitCode = 1; }
