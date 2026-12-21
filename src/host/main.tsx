@@ -102,17 +102,19 @@ function App() {
   const go = (patch: Partial<View>) => setV((x) => ({ ...x, ...patch }));
   // Sandbox lists only journeys with something to do (a checklist); e.g. Getting started has none.
   useEffect(() => { if (v.m === "sandbox" && !journey.catalog && !hasTasks(journey)) { const j = GUIDED.find(hasTasks)!; go({ j: j.id, s: j.steps[0].id, c: happyChoice(j) }); } }, [v.m, journey.id]); // eslint-disable-line
-  const openJourney = (j: Journey) => { document.querySelector(".side")?.scrollTo({ top: 0 }); go({ j: j.id, s: j.steps[0].id, c: happyChoice(j) }); };
+  const openJourney = (j: Journey) => { go({ j: j.id, s: j.steps[0].id, c: happyChoice(j) }); };
   const pick = (key: string, id: string) => go({ c: { ...v.c, [key]: id } });
   const resetAll = () => go({ c: happyChoice(journey) });
   const stepLocked = (i: number) => v.m === "story" && !!stopLabel && i > stepIdx;
 
   // Keyboard (Guided story): left / right = previous / next step; up / down = previous / next outcome of this step.
-  const varRef = useRef<HTMLDivElement>(null), listRef = useRef<HTMLDivElement>(null);
+  const varRef = useRef<HTMLDivElement>(null), listRef = useRef<HTMLDivElement>(null), lastJ = useRef("");
   // Keep what is selected in view, smoothly, in both halves of the left bar.
   useEffect(() => {
     const t = setTimeout(() => {
-      listRef.current?.querySelector(".steps button.on, .jrn.on")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      // A newly opened journey scrolls up to the top of the list (it stays in its place); a step change only brings the step into view.
+      const opened = lastJ.current !== journey.id; lastJ.current = journey.id;
+      listRef.current?.querySelector(opened ? ".jrn.on" : ".steps button.on")?.scrollIntoView({ block: opened ? "start" : "nearest", behavior: "smooth" });
       varRef.current?.querySelector("input:checked")?.closest("label")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }, 60);
     return () => clearTimeout(t);
@@ -184,7 +186,7 @@ function App() {
           <h3>{head}</h3>
           {head === "Every screen" && <p className="muted" style={{ margin: "-4px 0 8px" }}>Every state of each part of the app, grouped as in the app. Notes are the team's technical notes.</p>}
           {<ul className="journeys">
-            {list.map((j, n) => [j, n] as const).filter(([j]) => v.m === "story" || j.catalog || hasTasks(j)).sort((a, b) => (b[0].id === journey.id ? 1 : 0) - (a[0].id === journey.id ? 1 : 0)).map(([j, n]) => (
+            {list.map((j, n) => [j, n] as const).filter(([j]) => v.m === "story" || j.catalog || hasTasks(j)).map(([j, n]) => (
               <li key={j.id}>
                 <button className={"jrn" + (j.id === journey.id ? " on" : "")} onClick={() => openJourney(j)}><span className="jnum">{n + 1}</span>{j.title}</button>
                 {j.id === journey.id && tasks.length > 0 && (

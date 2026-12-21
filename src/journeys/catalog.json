@@ -277,32 +277,6 @@
     ]
    },
    {
-    "id": "auth-callback",
-    "title": "Auth callback",
-    "why": "3 screens in this group. Pick one below.",
-    "ask": "Show the screen where…",
-    "variants": [
-     {
-      "id": "callback-loading",
-      "label": "Callback, signing in",
-      "why": "/auth/callback right after the Microsoft or Google redirect: a centred spinner while the app waits (up to 20 tries, 150 ms apart) for Supabase to produce a session.",
-      "src": "inv-auth/callback-loading"
-     },
-     {
-      "id": "callback-failed",
-      "label": "Callback, sign-in failed or cancelled",
-      "why": "No session appears within about three seconds (the visitor cancelled at Microsoft/Google or the redirect carried no session): a red 'Sign-in failed or was cancelled.' replaces the spinner. There is no link out; the visitor goes back manually.",
-      "src": "inv-auth/callback-failed"
-     },
-     {
-      "id": "callback-no-account",
-      "label": "Callback, no account found",
-      "why": "A Google/Microsoft sign-in whose account never finished signing up (enforce_signup_gate on, signup_completed false): the half-created account is deleted, Supabase signed out and the visitor lands on /login with the popup 'No account found. Please sign up first.'",
-      "src": "inv-auth/callback-no-account"
-     }
-    ]
-   },
-   {
     "id": "thank-you",
     "title": "Thank you",
     "why": "6 screens in this group. Pick one below.",
